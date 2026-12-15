@@ -51,7 +51,7 @@ class Guide(unittest.TestCase):
         skills = {"axe", "axe-status", "axe-quick", "axe-review",
                   "axe-new", "axe-plan", "axe-build"}
         for text in (guide, (ROOT / "README.md").read_text()):
-            self.assertEqual(set(re.findall(r"\$(axe[\w-]*)", text)), skills)
+            self.assertEqual(set(re.findall(r"\$axe:(axe[\w-]*)", text)), skills)
 
     def test_plugin(self):
         codex, claude, gemini = [
@@ -87,10 +87,10 @@ class Guide(unittest.TestCase):
                         "gemini extensions install https://github.com/discordchatuser/axe"):
             self.assertIn(command, readme)
             self.assertIn(command, source)
-        self.assertTrue(prompts[0].startswith("$axe "))
+        self.assertTrue(prompts[0].startswith("$axe:axe "))
         self.assertEqual([p.split()[0] for p in prompts[1:]],
-                         ["$axe-new", "$axe-plan",
-                          "$axe-build", "I", "$axe-status"])
+                         ["$axe:axe-new", "$axe:axe-plan",
+                          "$axe:axe-build", "I", "$axe:axe-status"])
         self.assertNotRegex(source, r"axe\.py|mkdir |unzip |h (check|init|review) |Copy commands")
 
     def test_walkthrough(self):

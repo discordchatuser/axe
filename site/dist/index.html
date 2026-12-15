@@ -68,11 +68,11 @@
 </article>
 </div>
 <details><summary>How do I start in my agent?</summary>
-<p><a href="#install">Install AXE once</a> and open the project in your agent. Send <code>$axe</code> in Codex, use <code>/axe:axe</code> in Claude Code, or ask Gemini to use the axe skill. AXE needs access to project files.</p></details>
+<p><a href="#install">Install AXE once</a> and open the project in your agent. Send <code>$axe:axe</code> in Codex, use <code>/axe:axe</code> in Claude Code, or ask Gemini to use the axe skill. AXE needs access to project files.</p></details>
 <details><summary>What if I just need a small fix?</summary>
-<p>In Codex, try “<code>$axe-quick Fix the broken settings link.</code>” You get one task with the same checks and review. For an existing brief, try “<code>$axe-new Use brief.md and follow our project conventions.</code>”</p></details>
+<p>In Codex, try “<code>$axe:axe-quick Fix the broken settings link.</code>” You get one task with the same checks and review. For an existing brief, try “<code>$axe:axe-new Use brief.md and follow our project conventions.</code>”</p></details>
 <details><summary>Who reviews the work?</summary>
-<p>Your agent asks a fresh reviewer on the same provider. If it cannot do that directly, it gives you a message to paste in a separate chat. Bring the response back. To request review of the current work, use the review skill (<code>$axe-review</code> in Codex).</p>
+<p>Your agent asks a fresh reviewer on the same provider. If it cannot do that directly, it gives you a message to paste in a separate chat. Bring the response back. To request review of the current work, use the review skill (<code>$axe:axe-review</code> in Codex).</p>
 <p>At setup you can explicitly choose self-review or authorize specific evidence for another provider. Each fix needs new checks and another review. Three requests for fixes pause work for your decision by default. You can say “Pause after two failed reviews” at setup.</p></details>
 <details><summary>When do I approve?</summary><p>First, approve the exact scope. By default your agent asks again after each phase. At setup you can say “Ask after each task” or “Continue automatically.” Every mode checks the whole phase and stops on blockers. A revised scope needs your approval before the agent archives the old plan.</p></details>
 </section>

@@ -19,7 +19,7 @@ codex plugin marketplace add discordchatuser/axe
 codex plugin add axe@axe
 ```
 
-Send `$axe` for guidance or `$axe-new` with your idea.
+Type `$axe` to find the skills in the picker. Select `$axe:axe` for guidance or `$axe:axe-new` to start a project. You can also say “Use AXE to plan my project.”
 
 ### Claude Code
 
@@ -47,17 +47,17 @@ Start a new Gemini session and ask “Use the axe-new skill” followed by your 
 
 ## Start in chat
 
-Open [AXE.html](AXE.html) locally for an interactive tutorial. The examples below use Codex names. In Claude Code, replace `$` with `/axe:`. In Gemini, ask for the skill by name. Use one coordinator at a time.
+Open [AXE.html](AXE.html) locally for an interactive tutorial. The examples below use Codex names. In Claude Code, replace `$axe:` with `/axe:`. In Gemini, ask for the skill by name. Use one coordinator at a time.
 
 ## Try a small project
 
 In a new folder, send each message after you’ve read the agent’s reply. Approve only if the scope and result match your intent.
 
-1. $axe-new Build a Python greeting. greet("Ada") should return "Hello, Ada!" and greet("") should return "Hello, friend!". Ask before closing the phase.
-2. $axe-plan I approve this scope. Plan one phase with a task for the greeting and an integration check for both examples.
-3. $axe-build 1. Build and test the greeting. Have the reviewer check the empty name too. Fix any findings and show me the integration result.
+1. $axe:axe-new Build a Python greeting. greet("Ada") should return "Hello, Ada!" and greet("") should return "Hello, friend!". Ask before closing the phase.
+2. $axe:axe-plan I approve this scope. Plan one phase with a task for the greeting and an integration check for both examples.
+3. $axe:axe-build 1. Build and test the greeting. Have the reviewer check the empty name too. Fix any findings and show me the integration result.
 4. I approve phase 1.
-5. Open a new chat in the same folder and send “$axe-status What passed, and is anything still open?”
+5. Open a new chat in the same folder and send “$axe:axe-status What passed, and is anything still open?”
 
 If the first version prints “Hello, !”, the reviewer should flag it. The agent fixes the fallback, runs both examples again and gets a new review. A separate integration check and review cover the entire phase. A correct first version needs no repair.
 
@@ -65,12 +65,12 @@ If the first version prints “Hello, !”, the reviewer should flag it. The age
 
 | Send this in chat | What happens |
 | --- | --- |
-| `$axe-new Use brief.md and follow our existing conventions.` | The agent reads the project, preserves your brief and shows the local scope for approval. |
-| `$axe-plan` | It turns approved requirements into ordered tasks and checks. |
-| `$axe-build 1` | It works through the phase in order and stops at decisions. |
-| `$axe-review` | It coordinates review of the current checked change. |
-| `$axe-status` | It reports checks, findings and next steps without changing files. |
-| `$axe-quick Fix the broken settings link.` | It uses one task with the same safeguards. |
+| `$axe:axe-new Use brief.md and follow our existing conventions.` | The agent reads the project, preserves your brief and shows the local scope for approval. |
+| `$axe:axe-plan` | It turns approved requirements into ordered tasks and checks. |
+| `$axe:axe-build 1` | It works through the phase in order and stops at decisions. |
+| `$axe:axe-review` | It coordinates review of the current checked change. |
+| `$axe:axe-status` | It reports checks, findings and next steps without changing files. |
+| `$axe:axe-quick Fix the broken settings link.` | It uses one task with the same safeguards. |
 
 ## Decisions and review
 

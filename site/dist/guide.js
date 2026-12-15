@@ -4,13 +4,13 @@ const motionPref = matchMedia('(prefers-reduced-motion: reduce)')
 const small = matchMedia('(max-width: 700px)')
 const stages = ['Brief','Plan','Build','Review','Finish']
 const steps = [
-  [0,'Agree on the outcome','Tell your agent “$axe-new Build a greeting.” Explain what should happen for an empty name. Your agent shows you the scope for approval.'],
-  [1,'Make the work checkable','After you agree on the scope, ask $axe-plan for a plan. The agent proposes a greeting function, a test for Ada and a check for both inputs together.'],
-  [2,'Build the smallest change','Send “$axe-build 1”. The agent writes the greeting and checks that Ada gets “Hello, Ada!”. The passing check opens a review.'],
+  [0,'Agree on the outcome','Tell your agent “$axe:axe-new Build a greeting.” Explain what should happen for an empty name. Your agent shows you the scope for approval.'],
+  [1,'Make the work checkable','After you agree on the scope, ask $axe:axe-plan for a plan. The agent proposes a greeting function, a test for Ada and a check for both inputs together.'],
+  [2,'Build the smallest change','Send “$axe:axe-build 1”. The agent writes the greeting and checks that Ada gets “Hello, Ada!”. The passing check opens a review.'],
   [3,'Catch a missing case','A fresh reviewer tries an empty name and gets “Hello, !”. The task stays open. AXE saves the finding so another session can pick it up.'],
   [2,'Fix and recheck','The agent adds a fallback name and tests both cases. It asks for a new review of the repaired code.'],
   [3,'Review the repair','The reviewer confirms “Hello, Ada!” and “Hello, friend!”. Three unsuccessful review rounds would pause work for your decision.'],
-  [4,'Verify the whole phase','The agent checks both greetings together and requests a separate integration review. After you approve, open a new chat and send $axe-status to see what passed.']
+  [4,'Verify the whole phase','The agent checks both greetings together and requests a separate integration review. After you approve, open a new chat and send $axe:axe-status to see what passed.']
 ]
 let step=0, playing=false, moving=!motionPref.matches, timer
 let pick, down
@@ -102,22 +102,22 @@ syncMotion()
 
 const lessons=[
   ['Meet AXE','Open a new chat in your empty project and check that the plugin is ready.',
-`$axe Show me how to start a new project. Wait for my idea.`,
+`$axe:axe Show me how to start a new project. Wait for my idea.`,
 'AXE offers to start a project or make a quick fix. It waits for you to describe the work.'],
   ['Start a project','Give AXE a small goal and two examples of the expected result.',
-`$axe-new Build a Python greeting. greet("Ada") should return "Hello, Ada!" and greet("") should return "Hello, friend!". Ask before closing the phase.`,
+`$axe:axe-new Build a Python greeting. greet("Ada") should return "Hello, Ada!" and greet("") should return "Hello, friend!". Ask before closing the phase.`,
 'The agent shows you the scope, both expected greetings and the review settings. Ask for changes if anything is missing.'],
   ['Plan','If the scope looks right, approve it and ask for a plan in the same reply.',
-`$axe-plan I approve this scope. Plan one phase with a task for the greeting and an integration check for both examples.`,
+`$axe:axe-plan I approve this scope. Plan one phase with a task for the greeting and an integration check for both examples.`,
 'Look for one task, a check for Ada and a separate check that covers both Ada and an empty name.'],
   ['Build and review','Start the first phase. If your agent gives you a review message, paste it into a fresh chat on the same provider and bring the reply back.',
-`$axe-build 1. Build and test the greeting. Have the reviewer check the empty name too. Fix any findings and show me the integration result.`,
+`$axe:axe-build 1. Build and test the greeting. Have the reviewer check the empty name too. Fix any findings and show me the integration result.`,
 'If the first version returns “Hello, !”, the agent fixes the fallback, reruns the checks and requests another review. A correct first version goes straight to integration.'],
   ['Approve','Check for both expected greetings and a separate integration review. Only approve once the agent asks and you agree with the result.',
 `I approve phase 1.`,
 'The agent confirms that the phase passed. The project keeps the decisions, checks and review history.'],
   ['Resume','Open a fresh chat in the same project. Ask where things stand without retelling the story.',
-`$axe-status What passed, and is anything still open?`,
+`$axe:axe-status What passed, and is anything still open?`,
 'You should see a completed phase, the checks that passed and no open findings. This request leaves the project unchanged.']
 ]
 const installs={
@@ -162,7 +162,7 @@ function teach(i){
   document.querySelectorAll('li button').forEach((b,j)=>b.setAttribute('aria-current',j===i?'step':'false'))
   $('lesson-title').textContent=(i+1)+'. '+name
   $('instruction').textContent=body
-  const start={codex:prompt,claude:prompt.replace(/^\$/, '/axe:'),gemini:prompt.replace(/^\$(axe[\w-]*) /,'Use the $1 skill. ')}
+  const start={codex:prompt,claude:prompt.replace(/^\$/, '/'),gemini:prompt.replace(/^\$axe:(axe[\w-]*) /,'Use the $1 skill. ')}
   $('prompt').textContent=start[agent]
   $('expected').textContent=expected
   $('copy').textContent='Copy prompt'

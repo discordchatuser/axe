@@ -5,16 +5,18 @@ description: Use AXE in chat to start, plan, execute, review or resume a project
 
 # AXE
 
-Take the text after the skill name or a natural reply as the request. Ask only for missing decisions. Follow the named entry below, or map the user's intent to it. For bare `$axe`, show progress or offer a new project and a quick fix. Answer in chat with evidence and one next step. Never ask the user to run commands, manage tickets or edit records.
+Use the host’s registered skill names when giving examples. For instance, use `$axe:axe-plan` in Codex, `/axe:axe-plan` in Claude Code, or “Use the axe-plan skill” in Gemini.
+
+Take the text after the skill name or a natural reply as the request. Ask only for missing decisions. Follow the named entry below, or map the user's intent to it. For bare `axe`, show progress or offer a new project and a quick fix. Answer in chat with evidence and one next step. Never ask the user to run commands, manage tickets or edit records.
 
 | Request | Entry | Workflow |
 | --- | --- | --- |
-| Where were we? | [`$axe-status`](../axe-status/SKILL.md) | Progress |
-| Start from an idea or brief | [`$axe-new`](../axe-new/SKILL.md) | Scope |
-| Break it down | [`$axe-plan`](../axe-plan/SKILL.md) | Plan |
-| Build or resume | [`$axe-build`](../axe-build/SKILL.md) | Execute |
-| One focused change | [`$axe-quick`](../axe-quick/SKILL.md) | Quick |
-| Check the work | [`$axe-review`](../axe-review/SKILL.md) | Review |
+| Where were we? | [`axe-status`](../axe-status/SKILL.md) | Progress |
+| Start from an idea or brief | [`axe-new`](../axe-new/SKILL.md) | Scope |
+| Break it down | [`axe-plan`](../axe-plan/SKILL.md) | Plan |
+| Build or resume | [`axe-build`](../axe-build/SKILL.md) | Execute |
+| One focused change | [`axe-quick`](../axe-quick/SKILL.md) | Quick |
+| Check the work | [`axe-review`](../axe-review/SKILL.md) | Review |
 
 ## Private tools
 
@@ -26,7 +28,7 @@ Use one coordinator. Never edit state.json directly. Check for `.axe` and the ol
 
 ## Progress
 
-Read only. If absent, offer `$axe-new` or `$axe-quick`. Otherwise use the status report and only the relevant PRD and history. Summarize completed work, current phase and item, latest checks, unresolved findings, decisions and pending approval or blocker. Flag stale evidence or changed scope. Give one actionable chat reply or named skill. If complete, say what passed and any limits. Never advance or run a project check here.
+Read only. If absent, offer `axe-new` or `axe-quick`. Otherwise use the status report and only the relevant PRD and history. Summarize completed work, current phase and item, latest checks, unresolved findings, decisions and pending approval or blocker. Flag stale evidence or changed scope. Give one actionable chat reply or named skill. If complete, say what passed and any limits. Never advance or run a project check here.
 
 ## Engineering rules
 
