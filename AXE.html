@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AXE · One workflow for your coding agents</title>
+<meta name="description" content="Plan, build and review code in agent chat with AXE. Explore the workflow in 3D, then install the plugin and try six chat messages in your own project.">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA2OCIgZmlsbD0iIzE0MjgzYyI+CiAgPHRpdGxlPkFYRSBtYXNjb3Q8L3RpdGxlPgogIDxnIHN0cm9rZT0iIzE0MjgzYyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSI0Ij4KICAgIDxwYXRoIGQ9Ik01MCAyMCA4MCA0UTg2IDEgODggOVE5OCAzNCA4NyA2MFE4NSA2NyA3OSA2M0w1MCA0MloiIGZpbGw9IiNkYmYzZmYiLz4KICAgIDxwYXRoIGQ9Ik00NCAxOSA3MyA3UTg1IDMyIDcyIDU5TDQ0IDQyWiIgZmlsbD0iI2ZmNTEyYiIvPgogICAgPHJlY3QgeD0iMjUiIHk9IjQiIHdpZHRoPSIxOCIgaGVpZ2h0PSIxMSIgcng9IjQiIGZpbGw9IiNmZmM0NDgiLz4KICAgIDxyZWN0IHg9IjMiIHk9IjE3IiB3aWR0aD0iMTciIGhlaWdodD0iMjkiIHJ4PSI1IiBmaWxsPSIjZmY1MTJiIi8+CiAgICA8cmVjdCB4PSIxMSIgeT0iMTEiIHdpZHRoPSI1MyIgaGVpZ2h0PSI0MiIgcng9IjEyIiBmaWxsPSIjZmY1MTJiIi8+CiAgPC9nPgogIDxyZWN0IHg9IjE3IiB5PSIyMCIgd2lkdGg9IjQxIiBoZWlnaHQ9IjI3IiByeD0iMTAiLz4KICA8cGF0aCBzdHJva2U9IiM4ZGZmZjAiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBkPSJNMjcgMjl2Nm0yMS02djYiLz4KICA8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiM4ZGZmZjAiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBkPSJNMzQgMzdxMy41IDQgNyAwIi8+CiAgPHBhdGggc3Ryb2tlPSIjZmZjNDQ4IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0ibTY5IDI0LTIgNm04LTYtMiA2Ii8+CiAgPHBhdGggc3Ryb2tlPSIjMTQyODNjIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGZpbGw9IiNmZmM0NDgiIGQ9Ik0yOCA1NGwxMCAzIDEwLTN2MTFsLTEwLTMtMTAgM3oiLz4KPC9zdmc+Cg==">
+<style>:root{--ink:#163342;--teal:#087869;--paper:#fffdf6;--line:#d6ded6;color:var(--ink);background:var(--paper);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body,h1,h2,h3,p{margin:0}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;border:0;color:inherit;font:inherit;background:transparent;padding:0}
+button:disabled{opacity:.38;cursor:default}
+:focus-visible{outline:3px solid #b14a00;outline-offset:5px}
+header,footer,.between,.bar{display:flex;align-items:center;justify-content:space-between}
+header,footer{width:min(90%,1240px);margin:auto;padding:24px 0}
+.brand,.actions,.button,nav,.circle,#stops{display:flex;align-items:center;justify-content:center}
+.brand{gap:6px;font-size:1.55rem;letter-spacing:-1.3px;font-weight:750}
+.brand img{width:54px;height:auto}
+nav{gap:38px;font-size:.92rem;font-weight:550}
+nav a:hover,footer a:hover,.textbutton:hover{text-decoration:underline}
+.sky{background:linear-gradient(#a7dcfa 0,#d9f3ff 35%,#fff9d7 68%,var(--paper) 78%);text-align:center}
+.intro{padding:clamp(28px,4.1vw,70px) 18px 0;position:relative;z-index:1;pointer-events:none}
+.intro a,.intro button{pointer-events:auto}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;letter-spacing:-.067em;line-height:1.02}
+h1{font-size:clamp(4rem,7.3vw,8.5rem)}
+em{color:var(--teal);font-weight:400}
+.intro p,.lede{font-size:clamp(1rem,1.4vw,1.26rem);letter-spacing:-.025em;line-height:1.5;margin:20px auto;color:#345265}
+.actions{gap:12px;margin-top:26px}
+.button{font-weight:600;font-size:.94rem;border-radius:50px;line-height:1.15;min-height:52px;padding:0 24px;transition:.2s}
+.button:hover,.circle:hover{transform:translateY(-2px)}
+.dark{background:var(--ink);color:white;box-shadow:0 3px 0 #051d29,0 7px 15px #17334820}
+.dark:hover{background:#245367}
+.small{font-size:.87rem;min-height:43px;padding:0 19px}
+.button svg{width:18px;fill:none;stroke:currentColor;stroke-width:2;margin-right:9px;stroke-linecap:round;stroke-linejoin:round}
+.button span:not(.playicon){white-space:pre}
+.light,.circle{background:#ffffffcb;box-shadow:0 2px 0 #95b9c0,0 4px 16px #1733480d}
+.playicon{width:0;height:0;border:6px solid transparent;border-left:10px solid #94f5ca;margin-right:6px}
+#workflow{scroll-margin:20px;margin-top:-2.4vw}
+.scene{position:relative;overflow:hidden}
+canvas{width:100%;display:block;aspect-ratio:1520/504;touch-action:pan-y;cursor:grab}
+canvas:active{cursor:grabbing}
+.circle{border-radius:100%;width:44px;height:44px;flex:none;font-size:1.8rem;font-family:Arial}
+#motion{position:absolute;bottom:8%;right:3%;font-size:17px;font-weight:800}
+.deck{padding:24px 15px 60px;background:var(--paper);position:relative}
+.deck:before{content:"";position:absolute;bottom:100%;height:5vw;left:0;right:0;background:linear-gradient(transparent,var(--paper));pointer-events:none}
+#stops{gap:7px;flex-wrap:wrap;margin:0 auto 30px;width:fit-content;border:1px solid #d2e2d9;border-radius:45px;background:#f3f6ed;padding:6px}
+#stops button{display:flex;align-items:center;gap:8px;font-size:.9rem;font-weight:600;padding:11px 22px;border-radius:35px}
+#stops button:before{content:"";width:11px;height:11px;border-radius:50%;background:var(--chip);box-shadow:inset 0 -2px 3px #17284933}
+#stops [aria-pressed=true],#lessons [aria-current=step]{background:var(--ink);color:white}
+#stops button:hover:not([aria-pressed=true]){background:white}
+.explain{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px;max-width:810px;margin:auto}
+#captions{display:grid;align-items:start;overflow-wrap:anywhere}
+#captions [aria-hidden=true]{visibility:hidden}
+.explain p{grid-area:3/1;width:100%;max-width:590px;margin:14px auto;color:#45606b}
+h2{font-size:clamp(2.65rem,5vw,4.9rem)}
+.explain h2{grid-area:2/1;font-size:clamp(2rem,3vw,2.9rem);letter-spacing:-.045em}
+.eyebrow,#count{text-transform:uppercase;letter-spacing:.13em;color:var(--teal);font-size:.76rem;font-weight:700;margin-bottom:13px}
+.textbutton{color:var(--teal);font-size:.92rem;font-weight:650;padding:10px}
+.content{width:min(88%,1060px);margin:auto;padding:84px 0}
+#agents{display:flex;flex-wrap:wrap;gap:6px}
+#agents button{border-radius:24px;background:#e7eee6;padding:10px 16px;font-size:.9rem;font-weight:600}
+#agents button[aria-pressed=true]{background:var(--ink);color:white}
+#install a,details a{text-decoration:underline;text-underline-offset:3px}
+#restart{color:#405868}
+#install,#tutorial{border-top:1px solid var(--line)}
+.lede{max-width:750px;margin:20px 0 45px}
+.lesson{display:grid;grid-template-columns:240px minmax(0,1fr);gap:7%;margin-bottom:54px}
+ol{margin:0 0 30px;list-style:none;padding:0}
+li button{display:block;text-align:left;border-radius:14px;width:100%;padding:12px 16px;font-weight:550}
+li button:hover{background:#e7eee6}
+li span{opacity:.74;font-size:.88rem;margin-right:10px}
+h3{font-size:1.5rem;line-height:1.28;letter-spacing:-.045em}
+article p,.rules p,details p{margin:14px 0;color:#405868}
+.prompt{border-radius:19px;background:#112e3a;color:#fffef2;margin:24px 0;overflow:hidden}
+.bar{padding:10px 19px;color:#b7d5d5;background:#1c414e;font-size:.85rem;gap:8px;flex-wrap:wrap}
+.bar button{padding:6px 12px;border-radius:8px;background:#315664;color:white}
+.prompt code{display:block}
+.prompt code,#prompt{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px;margin:0;line-height:1.65;color:#b2f7cd;outline-offset:-4px}
+code{font: .89rem/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
+.between{margin-top:25px}
+details{border-top:1px solid var(--line);padding:22px 0}
+summary{font-weight:600;cursor:pointer}
+#principles{background:#ddf2eb}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:52px;margin-top:48px}
+.rules a{text-decoration:underline;text-underline-offset:4px;color:#086354;font-size:.9rem}
+footer{padding:34px 0}
+@media(max-width:850px){nav{gap:16px}.lesson{grid-template-columns:1fr;gap:24px}ol{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:14px}li button{padding:9px 12px;font-size:.86rem}aside a.button{display:inline-flex;min-height:42px}#stops button{padding:10px 14px}.rules{gap:22px}}
+@media(max-width:700px){
+header{padding:16px 0}nav{display:none}.brand{font-size:1.3rem}.brand img{width:44px}.small{padding:0 14px}.button span:not(.playicon){display:none}
+.intro{padding-top:30px}h1{font-size:clamp(3.2rem,13.4vw,4.3rem);max-width:420px;margin:auto}em{white-space:nowrap}
+.intro p{font-size:1rem;max-width:370px;margin-top:17px}.actions{margin-top:20px;gap:8px}.actions .button{font-size:.83rem;padding:0 14px;min-height:46px}
+canvas{aspect-ratio:890/630}.deck{padding:6px 10px 40px}.deck:before{height:12vw}
+#stops{width:100%;border:none;background:transparent;justify-content:space-evenly;padding:0;margin-bottom:22px;gap:0}
+#stops button{font-size:.81rem;padding:9px 7px;flex-direction:column;gap:5px;border-radius:13px;min-width:16%}
+.explain{gap:6px}.explain p{font-size:.94rem}.explain h2{font-size:1.85rem}
+.circle{width:38px;height:38px}.rules{grid-template-columns:1fr;gap:34px}.content{padding:52px 0}.lesson{margin-bottom:36px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+
+
+
+</head>
+<body>
+<div class="sky" id="home">
+<header>
+<a class="brand" href="#home"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA2OCIgZmlsbD0iIzE0MjgzYyI+CiAgPHRpdGxlPkFYRSBtYXNjb3Q8L3RpdGxlPgogIDxnIHN0cm9rZT0iIzE0MjgzYyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSI0Ij4KICAgIDxwYXRoIGQ9Ik01MCAyMCA4MCA0UTg2IDEgODggOVE5OCAzNCA4NyA2MFE4NSA2NyA3OSA2M0w1MCA0MloiIGZpbGw9IiNkYmYzZmYiLz4KICAgIDxwYXRoIGQ9Ik00NCAxOSA3MyA3UTg1IDMyIDcyIDU5TDQ0IDQyWiIgZmlsbD0iI2ZmNTEyYiIvPgogICAgPHJlY3QgeD0iMjUiIHk9IjQiIHdpZHRoPSIxOCIgaGVpZ2h0PSIxMSIgcng9IjQiIGZpbGw9IiNmZmM0NDgiLz4KICAgIDxyZWN0IHg9IjMiIHk9IjE3IiB3aWR0aD0iMTciIGhlaWdodD0iMjkiIHJ4PSI1IiBmaWxsPSIjZmY1MTJiIi8+CiAgICA8cmVjdCB4PSIxMSIgeT0iMTEiIHdpZHRoPSI1MyIgaGVpZ2h0PSI0MiIgcng9IjEyIiBmaWxsPSIjZmY1MTJiIi8+CiAgPC9nPgogIDxyZWN0IHg9IjE3IiB5PSIyMCIgd2lkdGg9IjQxIiBoZWlnaHQ9IjI3IiByeD0iMTAiLz4KICA8cGF0aCBzdHJva2U9IiM4ZGZmZjAiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBkPSJNMjcgMjl2Nm0yMS02djYiLz4KICA8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiM4ZGZmZjAiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBkPSJNMzQgMzdxMy41IDQgNyAwIi8+CiAgPHBhdGggc3Ryb2tlPSIjZmZjNDQ4IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0ibTY5IDI0LTIgNm04LTYtMiA2Ii8+CiAgPHBhdGggc3Ryb2tlPSIjMTQyODNjIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGZpbGw9IiNmZmM0NDgiIGQ9Ik0yOCA1NGwxMCAzIDEwLTN2MTFsLTEwLTMtMTAgM3oiLz4KPC9zdmc+Cg==" width="54" height="38" alt="">AXE</a>
+<nav aria-label="Guide"><a href="#workflow">Workflow</a><a href="#tutorial">Tutorial</a><a href="#principles">Principles</a></nav>
+<a class="button dark small" href="#install">Install AXE</a>
+</header>
+<main>
+<div class="intro">
+<h1>Less code. <em>More done.</em></h1>
+<p>Plan, build, and review code right in your agent’s chat.<br>Switch between Codex, Claude, and Gemini without losing your place.</p>
+<div class="actions"><button id="play" class="button dark"><span class="playicon"></span>Play walkthrough</button><a class="button light" href="#tutorial">Try the tutorial</a></div>
+</div>
+<section id="workflow" aria-label="Interactive workflow">
+<div class="scene">
+<canvas aria-label="Five islands show the brief, plan, build, review and launch. The AXE mascot waves from the Build island. Select a step below to follow the work." role="img"></canvas>
+<button id="motion" class="circle" aria-label="Pause animation" title="Pause animation">Ⅱ</button>
+</div>
+<div class="deck">
+<div id="stops" role="group" aria-label="Workflow stages"></div>
+<div class="explain">
+<button class="circle" id="prev" aria-label="Previous step">‹</button>
+<div id="captions" aria-live="polite" aria-atomic="true"><div id="count"></div></div>
+<button class="circle" id="next" aria-label="Next step">›</button>
+</div>
+<button id="tour" class="textbutton">Play all steps</button>
+</div>
+</section>
+</main>
+</div>
+<section id="install" class="content">
+<div class="eyebrow">One-time setup</div>
+<h2>Install <em>AXE.</em></h2>
+<p class="lede">Choose your agent to install all seven skills. You need Python 3.11+ and Git access to the private <a href="https://github.com/discordchatuser/axe">discordchatuser/axe</a> repository.</p>
+<div id="agents" role="group" aria-label="Coding agent">
+<button id="codex" aria-pressed="true">Codex</button>
+<button id="claude" aria-pressed="false">Claude Code</button>
+<button id="gemini" aria-pressed="false">Gemini CLI</button>
+</div>
+<div id="setup" aria-live="polite"></div>
+<p id="restart">Start a new chat after installation. Restart your app if the skills do not appear.</p>
+</section>
+<section id="tutorial" class="content">
+<div class="eyebrow">Hands-on tutorial</div>
+<h2>Try a <em>tiny project.</em></h2>
+<p class="lede">Open an empty project in your coding agent. Send these messages one at a time to build a greeting that works even when the name is empty.</p>
+<div class="lesson">
+<aside><ol id="lessons"></ol><a class="button dark" href="#install">Change agent</a></aside>
+<article>
+<h3 id="lesson-title"></h3>
+<p id="instruction"></p>
+<div class="prompt"><div class="bar"><span>Agent chat</span><button id="copy" aria-live="polite">Copy prompt</button></div><p id="prompt" tabindex="0"></p></div>
+<p id="expected" aria-live="polite"></p>
+<div class="between"><button id="back" class="textbutton">Previous</button><button class="button dark small" id="forward">Next step</button></div>
+</article>
+</div>
+<details><summary>How do I start in my agent?</summary>
+<p><a href="#install">Install AXE once</a> and open the project in your agent. Send <code>$axe</code> in Codex, use <code>/axe:axe</code> in Claude Code, or ask Gemini to use the axe skill. AXE needs access to project files.</p></details>
+<details><summary>What if I just need a small fix?</summary>
+<p>In Codex, try “<code>$axe-quick Fix the broken settings link.</code>” You get one task with the same checks and review. For an existing brief, try “<code>$axe-new Use brief.md and follow our project conventions.</code>”</p></details>
+<details><summary>Who reviews the work?</summary>
+<p>Your agent asks a fresh reviewer on the same provider. If it cannot do that directly, it gives you a message to paste in a separate chat. Bring the response back. To request review of the current work, use the review skill (<code>$axe-review</code> in Codex).</p>
+<p>At setup you can explicitly choose self-review or authorize specific evidence for another provider. Each fix needs new checks and another review. Three requests for fixes pause work for your decision by default. You can say “Pause after two failed reviews” at setup.</p></details>
+<details><summary>When do I approve?</summary><p>First, approve the exact scope. By default your agent asks again after each phase. At setup you can say “Ask after each task” or “Continue automatically.” Every mode checks the whole phase and stops on blockers. A revised scope needs your approval before the agent archives the old plan.</p></details>
+</section>
+<section id="principles"><div class="content">
+<div class="eyebrow">Engineering principles</div>
+<h2>Keep it <em>simple.</em></h2>
+<div class="rules">
+<div><h3>Reuse what works.</h3><p>Check existing code before adding a dependency. Make the smallest change that solves the whole problem.</p><a href="https://github.com/dietrichgebert/ponytail">Ponytail</a></div>
+<div><h3>Question each layer.</h3><p>Ask what breaks if a new abstraction goes away. If it has no job today, leave it out.</p><a href="https://grugbrain.dev/">Grug</a> · <a href="https://github.com/joshuadavidthomas/agent-skills/blob/main/grug-brained-dev/SKILL.md">Review skill</a></div>
+<div><h3>Write clear steps.</h3><p>Use one name for each idea. Give one instruction at a time. Say how to check the result.</p><a href="https://www.asd-ste100.org/">Adapted from ASD-STE100</a></div>
+</div></div></section>
+<footer><strong>AXE</strong><a href="https://github.com/discordchatuser/axe">GitHub</a><a href="#home">Back to top</a></footer>
+<script>
+// Shared model for the live canvas and the downloadable glTF asset. Y up, +Z forward.
+const axeMascot = (() => {
+  const {sin, cos, PI, abs, pow, max, min} = Math
+  const parts = []
+  const ink=0x122439, teal=0x135165, lapel=0x1b8190, cream=0xfff5d9
+  const gold=0xffb526, red=0xf64a24, ruby=0xae241c, silver=0xc0d6e6, light=0x84fff1
+  const power=(v,e)=>abs(v)<1e-8?0:Math.sign(v)*pow(abs(v),e)
+  let joint='Body'
+  // Sweep a rounded section from pole to pole. Shape functions work in unit coordinates.
+  function form(name,color,center,size,e=1,angle=0,shape=null,segments=12){
+    const positions=[],indices=[]
+    const rows=segments/2
+    for(let j=0;j<=rows;j++){
+      const lat=PI*(j/rows-.5), r=power(cos(lat),e), v=power(sin(lat),e)
+      for(let i=0;i<segments;i++){
+        const a=2*PI*i/segments
+        const unit=[r*power(cos(a),e),v,r*power(sin(a),e)]
+        const [x,y,z]=(shape?shape(...unit):unit).map((n,k)=>n*size[k])
+        positions.push(center[0]+x*cos(angle)-y*sin(angle),center[1]+x*sin(angle)+y*cos(angle),center[2]+z)
+        if(j===rows)continue
+        const p=j*segments+i,q=j*segments+(i+1)%segments
+        if(j>0)indices.push(p,p+segments,q)
+        if(j<rows-1)indices.push(q,p+segments,q+segments)
+      }
+    }
+    const normals=new Float32Array(positions.length)
+    for(let i=0;i<indices.length;i+=3){
+      const a=indices[i]*3,b=indices[i+1]*3,c=indices[i+2]*3
+      const diff=(p,k)=>positions[p+k]-positions[a+k]
+      for(let k=0;k<3;k++){
+        const u=(k+1)%3,v=(k+2)%3
+        const n=diff(b,u)*diff(c,v)-diff(b,v)*diff(c,u)
+        for(const p of [a,b,c])normals[p+k]+=n
+      }
+    }
+    for(let j=0;j<normals.length;j+=3){
+      const length=Math.hypot(normals[j],normals[j+1],normals[j+2])
+      for(let k=0;k<3;k++)normals[j+k]/=length
+    }
+    parts.push({name,joint,color,positions:new Float32Array(positions),indices:new Uint16Array(indices),normals})
+  }
+  // Short double-breasted jacket, flared trousers and patent boots.
+  for(const s of [-1,1]){
+    form('Trouser',ink,[21*s,38,0],[17,23,17],.67,s*.13)
+    form('Sole',0x0b192b,[25*s,6,7],[20,6,26],.5)
+    form('Boot',0x25394e,[25*s,16,7],[20,14,26],.7)
+    form('Boot tab',gold,[25*s,21,32],[9,2,2],.6)
+  }
+  form('Neck',ink,[0,125,0],[19,23,18],.6)
+  form('Band',gold,[0,123,0],[20,4,19],.4)
+  form('Jacket',teal,[0,78,0],[40,36,25],.5,0,(x,y,z)=>[x*(1-.07*y),y,z])
+  form('Shirt',cream,[0,95,24],[19,19,3],.42,0,(x,y,z)=>[x*(.56+.47*y),y,z])
+  for(const s of [-1,1]){
+    form('Lapel',lapel,[s*17,90,25],[8,24,3],.32,-s*.56,(x,y,z)=>[x*(.64+.38*y),y,z])
+    form('Collar',cream,[s*11,106,27],[9,11,4],.4,s*.64)
+    form('Bow wing',gold,[s*10,98,33],[8,8,5],.55,0,(x,y,z)=>[x,y*(.83+.27*x*s),z])
+    for(const y of [56,70])form('Brass button',gold,[s*11,y,25],[3.4,3.4,2])
+  }
+  form('Knot',0xff8421,[0,98,36],[6,6,5],.66)
+  form('Sleeve',teal,[47,79,0],[14,25,15],.7,.42)
+  form('Cuff',cream,[55,59,2],[14,5,15],.55,.38)
+  form('Mitten',ink,[57,48,6],[15,14,16],.75)
+  form('Thumb',lapel,[48,50,17],[6,8,6])
+  form('Upper sleeve',teal,[-49,90,1],[25,15,15],.7,.4)
+  joint='Wave'
+  form('Sleeve',teal,[-70,96,12],[15,20,16],.65,.37)
+  form('Cuff',cream,[-76,112,19],[15,6,15],.55,.37)
+  form('Palm',ink,[-80,127,24],[16,16,13],.68,.3)
+  for(let i=0;i<3;i++)form('Finger',ink,[-95+11*i,141+(i===1?5:1),25],[6,12,7],.8,.48-.24*i)
+  form('Thumb',ink,[-63,129,30],[7,11,8],.9,-.63)
+  form('Glove patch',lapel,[-81,126,36],[9,8,2])
+  joint='Head'
+  // An asymmetric fan and a short square poll give the character its axe silhouette.
+  function fan(name,color,end,half,depth){
+    form(name,color,[0,190,0],[1,1,1],.26,0,(x,y,z)=>{
+      const u=(x+1)/2
+      return [18+u*(end-18-20*y*y),y*(30+u*u*(half-30)+20*u*u*y*y)-11*u*u,z*depth*(1-.60*u)]
+    },40)
+  }
+  fan('Silver rim',silver,137,96,30)
+  fan('Dark trim',ink,114,84,43)
+  fan('Enamel flare',red,106,77,54)
+  form('Poll',ink,[-85,195,0],[24,40,39],.32,0,null,24)
+  form('End cap',red,[-102,195,0],[12,43,39],.36,0,null,24)
+  form('Shell',red,[-12,191,0],[80,58,51],.35,0,null,40)
+  form('Crown',ink,[-15,249,0],[24,10,24],.42)
+  form('Crown stripe',gold,[-15,258,0],[21,5,21],.4)
+  form('Bezel',ruby,[-14,185,45],[66,43,10],.49,0,null,32)
+  form('Visor',ink,[-14,186,51],[62,39,9],.5,0,null,32)
+  for(const s of [-1,1]){
+    form('Eye',light,[-14+s*29,190,60],[7.5,15,3],.8,-s*.16,null,20)
+    form('Blush',0xff8876,[-14+s*43,174,58],[7,3,2])
+    form('Rivet',gold,[-12+s*54,235,46],[4,4,3])
+  }
+  form('Smile',light,[-14,170,60],[11,2.6,2.5],.75,0,(x,y,z)=>[x,y+1.9*x*x,z],20)
+  for(let i=0;i<2;i++)form('Flash',gold,[78+11*i,200,33-i*4],[3,13,2],.45,-.3)
+  const pivots={Body:[0,0,0],Head:[0,151,0],Wave:[-65,83,6]}
+
+  // Shade the small mesh into a depth buffer so it can sit between canvas layers.
+  let layer, image, depth
+  function draw(c,x,y,size,time,yaw,active,resolution){
+    if(layer?.width!==resolution){
+      layer=c.canvas.ownerDocument?c.canvas.ownerDocument.createElement('canvas'):new c.canvas.constructor(resolution,resolution)
+      layer.width=layer.height=resolution
+      image=layer.getContext('2d').createImageData(resolution,resolution)
+      depth=new Float32Array(resolution*resolution)
+    }
+    depth.fill(-Infinity)
+    const pixels=image.data
+    pixels.fill(0)
+    const scale=resolution/310
+    for(const part of parts){
+      const {positions:P,normals:N,indices:I,color,joint}=part
+      const [px,py,pz]=pivots[joint]
+      const head=joint==='Head'
+      const spin=yaw+(head ? .14*sin(time*1.35)-.14 : -.08)
+      const wave=.24*sin(time*(active?6:3))+.51
+      const roll=head ? .056*sin(time*1.9)-.017 : joint==='Wave' ? wave : 0
+      const ca=cos(spin),sa=sin(spin),cr=cos(roll),sr=sin(roll),ct=cos(.135),st=sin(.135)
+      const blink=part.name==='Eye'?max(.08,min(1,abs(time%4.4-3.9)*9)):1
+      const verts=part.frame??=new Float32Array(P.length*2)
+      const rgb=[color>>16,(color>>8)&255,color&255]
+      for(let i=0;i<P.length;i+=3){
+        const dx=P[i]-px,dy=(blink===1?P[i+1]:190+(P[i+1]-190)*blink)-py
+        const X=dx*cr-dy*sr+px,Y=dy*cr+dx*sr+py,Z=P[i+2]-pz
+        const front=Z*ca-X*sa+pz
+        const j=2*i
+        verts[j]=resolution/2+(X*ca+Z*sa)*scale
+        verts[j+1]=(287-Y*ct+front*st)*scale
+        verts[j+2]=front*ct+Y*st
+        const u=N[i]*cr-N[i+1]*sr,v=N[i+1]*cr+N[i]*sr
+        const nx=u*ca+N[i+2]*sa,nz=N[i+2]*ca-u*sa
+        const diffuse=max(0,-.46*nx+.73*v+.51*nz)
+        const glint=max(0,-.31*nx+.42*v+.85*nz)
+        const spec=glint>.75?glint**26:0
+        const rim=max(0,.79*nx+.55*v-.25*nz)**5
+        const shade=color===light?1.1:(.64+.46*diffuse+.09*v)*(joint==='Body'&&Y>86 ? .87 : 1)
+        for(let k=0;k<3;k++)verts[j+3+k]=rgb[k]*shade+spec*(color===silver?134:64)+rim*84+4*k
+      }
+      for(let i=0;i<I.length;i+=3){
+        const a=I[i]*6,b=I[i+1]*6,d=I[i+2]*6
+        const x0=verts[a],y0=verts[a+1],bx=verts[b]-x0,by=verts[b+1]-y0,dx=verts[d]-x0,dy=verts[d+1]-y0
+        const det=bx*dy-by*dx
+        if(det>=0)continue
+        const left=max(0,Math.ceil(x0+min(0,bx,dx))),right=min(resolution-1,x0+max(0,bx,dx))
+        const bottom=min(resolution-1,y0+max(0,by,dy))
+        for(let v=max(0,Math.ceil(y0+min(0,by,dy)));v<=bottom;v++){
+          for(let u=left;u<=right;u++){
+            const f=((u-x0)*dy-(v-y0)*dx)/det,g=((v-y0)*bx-(u-x0)*by)/det,h=1-f-g
+            if(min(f,g,h)<-1e-6)continue
+            const index=v*resolution+u,z=h*verts[a+2]+f*verts[b+2]+g*verts[d+2]
+            if(z<=depth[index])continue
+            depth[index]=z
+            for(let k=0;k<3;k++)pixels[index*4+k]=h*verts[a+3+k]+f*verts[b+3+k]+g*verts[d+3+k]
+            pixels[index*4+3]=255
+          }
+        }
+      }
+    }
+    layer.getContext('2d').putImageData(image,0,0)
+    c.drawImage(layer,x-size/2,y-287*size/310,size,size)
+  }
+  return {draw,parts,pivots}
+})()
+if(typeof module!=='undefined')module.exports=axeMascot
+
+// Orthographic camera. Coordinates use x right, y up, z toward the viewer.
+function drawWorld(canvas, time, step, yaw, mobile, fail) {
+  const c = canvas.getContext('2d')
+  const W = mobile ? 890 : 1520, H = mobile ? 630 : 504
+  const PI = Math.PI, sin = Math.sin, cos = Math.cos
+  let seed = 20
+  const random = () => (seed = seed*16807 % 2147483647)/2147483647
+  c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)
+  c.clearRect(0,0,W,H)
+  c.lineCap = c.lineJoin = 'round'
+  const tilt = .34 + .012*sin(time*.7)
+  const rot = (x,z,a) => [x*cos(a)+z*sin(a),z*cos(a)-x*sin(a)]
+  const project = ([x,y,z]) => {
+    const [u,v] = rot(x,z,yaw)
+    return [W/2+u, (mobile?375:337)-y*cos(tilt)+v*sin(tilt)]
+  }
+  function fill(paint){c.fillStyle=paint;c.fill()}
+  function gradient(x,y,r,...colors){
+    const g=c.createRadialGradient(x,y,0,x,y,r)
+    colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color))
+    return g
+  }
+  function line(y,h,...colors){
+    const g=c.createLinearGradient(0,y,0,y+h)
+    colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color))
+    return g
+  }
+  function oval(x,y,a,b,paint,angle=0){
+    c.beginPath(); c.ellipse(x,y,a,b,angle,0,PI*2);fill(paint)
+  }
+  function ball(p,r,colors,stretch=1){
+    const [x,y]=project(p)
+    c.save();c.translate(x,y);c.scale(1,stretch)
+    oval(0,0,r,r,gradient(-.36*r,-.48*r,r*1.56,...colors))
+    c.restore()
+  }
+  function stroke(points,width,color){
+    c.beginPath()
+    for(const p of points)c.lineTo(...project(p))
+    c.lineWidth=width;c.strokeStyle=color;c.stroke()
+  }
+  // Project a local XY plane to draw rounded extruded panels.
+  function panel(origin,w,h,d,r,a,side,front,detail){
+    const [x,y,z]=origin
+    const point=(u,v,t)=>{let [X,Z]=rot(u,t,a);return project([x+X,y-v,z+Z])}
+    const [px,py]=point(0,0,0), [xu,yu]=point(1,0,0), [,yv]=point(0,1,0)
+    c.save()
+    c.transform(xu-px,yu-py,0,yv-py,px,py)
+    const back=point(0,0,-d)
+    const dx=(back[0]-px)/(xu-px),dy=(back[1]-py-dx*(yu-py))/(yv-py)
+    const shade=line(-h/2+dy,h-dy,...side)
+    for(let i=Math.ceil(Math.hypot(dx,dy));i>0;i--){
+      const t=i/Math.ceil(Math.hypot(dx,dy))
+      c.beginPath();c.roundRect(dx*t-w/2,dy*t-h/2,w,h,r);fill(shade)
+    }
+    c.beginPath();c.roundRect(-w/2,-h/2,w,h,r)
+    fill(line(-h/2,h,...front))
+    c.strokeStyle='#ffffff77';c.lineWidth=1.5;c.stroke()
+    if(detail)detail()
+    c.restore()
+  }
+  function rect(x,y,w,h,r,col){c.beginPath();c.roundRect(x,y,w,h,r);fill(col)}
+  const leaf=['#ecfc84','#88cf4a','#379353','#247368']
+  const pine=['#93efd1','#35bc96','#12777b','#145468']
+  const white=['#fffef2','#f7faf6','#bfdae1','#89aabb']
+  const orange=['#fff091','#ffb442','#fb6b24','#b53b26']
+  const blue=['#d1fbff','#63d6ff','#2388dc','#304d9c']
+  const pink=['#ffe9f6','#ff99bd','#ee5475','#b63668']
+  const violet=['#fff2ff','#c1b2ff','#8661e1','#5136ac']
+  const points=mobile?[[-322,0,-294],[-210,0,175],[0,0,-65],[210,0,175],[322,0,-294]]:
+    [[-551,0,23],[-305,0,147],[0,0,-20],[305,0,147],[551,0,23]]
+  const radius=mobile?[101,109,147,109,101]:[121,117,172,117,121]
+  // Layered rolling hills and small drifting clouds.
+  for(let i=0;i<4;i++){
+    const x=(i%2?1:-1)*(W*.45-85*(i>>1))+15*sin(time*.25+i), y=68+i%2*18+(i>>1)*78
+    c.save();c.translate(x+W/2,y);c.scale(i<2?1:.58,i<2?1:.58)
+    for(const [u,v,r] of [[-55,8,25],[28,-5,34],[54,8,20],[-17,-10,42]])
+      oval(u,v,r*1.24,r,gradient(u-8,v-r*.6,r*1.65,'#ffffff','#f6fdff','#ceeaf7'))
+    c.restore()
+  }
+  for(let k=0;k<3;k++)for(let i=-1;i<=1;i+=2){
+    let x=W/2+i*(W*.54-k*15-100*yaw)
+    const y=H-54+k*43
+    oval(x,y,W*.38,186+k*5,line(y-186,166,['#a9def0','#82d5ca','#5bb7a4'][k],'#e1f7ee'),i*-.22)
+  }
+  function tree(x,y,z,s,palette){
+    stroke([[x,y,z],[x,y+96*s,z]],14*s,'#845036')
+    stroke([[x-3*s,y,z],[x-3*s,y+96*s,z]],6*s,'#bc7744')
+    const dx=4*sin(time*1.2+x)
+    for(const [u,v,w,r] of [[3,117,0,41],[-24,87,0,31],[25,85,1,32],[0,87,16,37]]){
+      ball([x+u*s+dx,y+v*s,z+w*s],s*r,palette,1.22)
+    }
+  }
+  for(const side of [-1,1]){
+    const x=side*W*.49
+    tree(x,0,-180,1.25,pine);tree(x-side*68,0,-118,1.05,leaf)
+    for(let i=0;i<11;i++)ball([x-side*random()*230,10,-90+random()*80],31+random()*40,i%3?pine:leaf)
+  }
+  function cable(a,b,lit){
+    const pts=[]
+    for(let i=0;i<=72;i++){
+      let t=i/72
+      pts.push([a[0]+t*(b[0]-a[0]),-16-40*sin(t*PI),a[2]+t*(b[2]-a[2])+65*sin(t*PI)])
+    }
+    for(const [offset,w,col] of [[5,21,'#305e7970'],[0,19,'#32678c'],[0,15,lit?'#13b68f':'#91b7c6'],[4,7,lit?'#b5ffbf':'#f5ffff']])
+      stroke(pts.map(([x,y,z])=>[x,y+offset,z]),w,col)
+    if(lit) ball(pts[Math.floor((time*.58%1)*72)],9,white)
+  }
+  for(let i=1;i<5;i++)cable(points[i-1],points[i],i<=step)
+  const centers=[]
+  function island(index){
+    let [x,y,z]=points[index], r=radius[index]
+    const [u,v]=project([x,y,z])
+    const ry=r*sin(tilt)
+    centers[index]=[u,v-r*.35,r]
+    oval(u,v+82,r*1.07,ry*1.03,gradient(u,v+82,r*1.07,'#166c8366','#166c8300'))
+    for(let j=62;j>=0;j-=2){
+      const size=r*(1-.22*(j/62)**3)
+      const col=j>49?'#75524a':j>28?'#a16c4c':'#528941'
+      oval(u,v+j,size,ry,gradient(u-size*.35,v+j-ry*.8,size*1.36,j>28?'#efb879':'#b4ed4c',col))
+    }
+    for(let i=0;i<30;i++){
+      const a=i*2*PI/30
+      const [X,Z]=rot((r-10)*cos(a),(r-10)*sin(a),-yaw)
+      ball([x+X,-6,z+Z],14+random()*6,leaf)
+    }
+    oval(u,v,r,ry,line(v-ry,2*ry,'#ceef7a','#92d446','#72bd44'))
+    if(index===step){
+      c.beginPath();c.ellipse(u,v,r+4,ry+3,0,0,2*PI)
+      c.strokeStyle='#fffab0';c.lineWidth=4;c.shadowColor='#fff581';c.shadowBlur=16;c.stroke();c.shadowBlur=0
+    }
+    for(let i=0;i<16;i++){
+      const a=random()*PI+PI
+      ball([x+cos(a)*r*.8,6,z+sin(a)*r*.72],9+random()*16,i%3?leaf:pine)
+    }
+    if(!mobile||index===2)tree(x+(index<2?-1:1)*r*.71,1,z-42,index===2?.96:.62,index%2?leaf:pine)
+    oval(u,v,r*.61,ry*.65,'#20473245')
+    oval(u,v-3,r*.45,ry*.46,'#20473235')
+    const lift=Math.sin(time*1.7+index)*4+(index===step?12:2)
+    const a=-x*.0007+.055*sin(time+index)
+    const t=index===2?1:(mobile?.82:1)
+    function box(X,Y,Z,w,h,d,r,side,front,detail){
+      const [dx,dz]=rot(X*t,Z*t,a)
+      panel([x+dx,lift+Y*t,z+dz],w*t,h*t,d*t,r*t,a,side,front,()=>{
+        c.scale(t,t);detail?.()
+      })
+    }
+    if(index===0){
+      box(0,85,19,118,146,24,15,orange,['#ffcc55','#ef882d'],()=>{
+        rect(-49,-62,98,124,9,'#fffef3')
+        rect(-23,-79,46,25,7,line(-78,25,'#d6edf1','#7598a6'))
+        for(let i=0;i<4;i++){
+          rect(-35,-33+i*23,11,11,3,i===3?'#d0dfe3':'#3cbf9d')
+          rect(-14,-31+i*23,i===3?27:49,7,4,'#91a7b7')
+        }
+      })
+    }else if(index===1){
+      for(let i=0;i<3;i++){
+        const col=[blue,violet,orange][i]
+        box((i-1)*9,24+i*42,42-i*4,121,37,84,11,col,[col[1],col[2]],()=>{
+          rect(-44,-3,44,7,4,'#ffffffb0');oval(44,0,5,5,'#fff8df')
+        })
+      }
+    }else if(index===2){
+      centers[index]=[u,v-111,145]
+      for(const foot of [-1,1])oval(u+foot*26,v+4,29,11,'#19362d58')
+      const size=mobile?308:330
+      const resolution=Math.min(416,Math.max(220,Math.round(size*canvas.width/W*1.2)))
+      axeMascot.draw(c,u,v+2-2*sin(time*2),size,time,yaw*1.6,index===step,resolution)
+    }else if(index===3){
+      const center=[x-12*t,lift+108*t,z]
+      const end=[x+64*t,lift+18*t,z+14]
+      stroke([center,end],30*t,'#4c4099');stroke([center,end],22*t,'#9270e2')
+      const [X,Y]=project(center)
+      for(let i=12;i>=0;i--)oval(X-i*.65,Y-i*.42,65*t,65*t,i===0?line(Y-65,130,'#e3caff','#9069eb'):'#6554bf')
+      oval(X,Y,51*t,51*t,gradient(X-24,Y-30,89,'#eeffff','#a1e8ff','#63a9ed'))
+      c.beginPath();c.arc(X,Y,40*t,PI*1.07,PI*1.4);c.lineWidth=7;c.strokeStyle='white';c.stroke()
+      c.beginPath()
+      if(fail){c.moveTo(X-14,Y-14);c.lineTo(X+14,Y+14);c.moveTo(X-14,Y+14);c.lineTo(X+14,Y-14)}
+      else {c.moveTo(X-21,Y);c.lineTo(X-6,Y+15);c.lineTo(X+21,Y-14)}
+      c.lineWidth=10;c.strokeStyle=fail?'#e05764':'#119e80';c.stroke()
+    }else{
+      const h=lift+15+sin(time*2.5)*6
+      for(const side of [-1,1])ball([x+side*37*t,h+47*t,z],21*t,pink,1.78)
+      ball([x,h+18*t,z],15*t,orange,1.21+.2*sin(time*11))
+      ball([x,h+88*t,z],45*t,white,1.67)
+      const [X,Y]=project([x,h+88*t,z])
+      c.save();c.translate(X,Y);c.scale(t,t)
+      c.beginPath();c.moveTo(-39,-36);c.quadraticCurveTo(-24,-75,0,-85);c.quadraticCurveTo(23,-75,39,-36);c.quadraticCurveTo(0,-18,-39,-36)
+      fill(gradient(-18,-62,62,...pink))
+      oval(0,6,24,24,gradient(-10,-12,45,...blue))
+      oval(0,6,18,18,gradient(-8,-6,29,'#75e4f6','#2465a1','#182e61'))
+      oval(-6,0,5,5,'#ddfdff');c.restore()
+    }
+    for(let j=0;j<17;j++){
+      let angle=(j+.5)*PI/17
+      let [X,Z]=rot(cos(angle)*r*.87,sin(angle)*r*.87,-yaw)
+      if(j<4||j>12)ball([x+X,5,z+Z],random()*14+7,j%2?pine:leaf)
+      if(j%3===0||j===8){
+        const top=[x+X,12+random()*19,z+Z]
+        stroke([[x+X,0,z+Z],top],3,'#408144')
+        ball(top,6+random()*3,[white,orange,pink][j%5%3])
+      }
+    }
+  }
+  for(const i of [0,4,2,1,3])island(i)
+  for(let j=0;j<32;j++){
+    const x=random()*W,y=random()*H*.83,r=1.2+2*(1+sin(time*2+j))
+    oval(x,y,r,r,gradient(x,y,r,'#fffedf','#fffdb700'))
+  }
+  return (x,y)=>centers.findIndex(([cx,cy,r])=>Math.hypot(x*W-cx,(y*H-cy)*.8)<r)
+}
+
+const $ = id => document.getElementById(id)
+const canvas = document.querySelector('canvas')
+const motionPref = matchMedia('(prefers-reduced-motion: reduce)')
+const small = matchMedia('(max-width: 700px)')
+const stages = ['Brief','Plan','Build','Review','Finish']
+const steps = [
+  [0,'Agree on the outcome','Tell your agent “$axe-new Build a greeting.” Explain what should happen for an empty name. Your agent shows you the scope for approval.'],
+  [1,'Make the work checkable','After you agree on the scope, ask $axe-plan for a plan. The agent proposes a greeting function, a test for Ada and a check for both inputs together.'],
+  [2,'Build the smallest change','Send “$axe-build 1”. The agent writes the greeting and checks that Ada gets “Hello, Ada!”. The passing check opens a review.'],
+  [3,'Catch a missing case','A fresh reviewer tries an empty name and gets “Hello, !”. The task stays open. AXE saves the finding so another session can pick it up.'],
+  [2,'Fix and recheck','The agent adds a fallback name and tests both cases. It asks for a new review of the repaired code.'],
+  [3,'Review the repair','The reviewer confirms “Hello, Ada!” and “Hello, friend!”. Three unsuccessful review rounds would pause work for your decision.'],
+  [4,'Verify the whole phase','The agent checks both greetings together and requests a separate integration review. After you approve, open a new chat and send $axe-status to see what passed.']
+]
+let step=0, playing=false, moving=!motionPref.matches, timer
+let pick, down
+let yaw=0, target=0, elapsed=.9, last=0, frame, visible=true
+function render(now){
+  frame=0
+  const dt=Math.min((now-last)/1000,.1)
+  if(moving)elapsed+=dt
+  last=now
+  yaw+= (target-yaw)*(moving?.13:1)
+  pick=drawWorld(canvas,elapsed,steps[step][0],yaw+(moving?.028*Math.sin(elapsed*.65):0),small.matches,step===3)
+  if(visible && moving)frame=requestAnimationFrame(tick)
+}
+function tick(now){
+  if(now-last<32)frame=requestAnimationFrame(tick)
+  else render(now)
+}
+function redraw(){
+  cancelAnimationFrame(frame)
+  if(visible)frame=requestAnimationFrame(render)
+}
+function size(){
+  const scale=Math.min(devicePixelRatio,2,2200/canvas.clientWidth)
+  canvas.width=Math.round(canvas.clientWidth*scale)
+  canvas.height=Math.round(canvas.clientHeight*scale)
+  redraw()
+}
+new ResizeObserver(size).observe(canvas)
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;redraw()}).observe(canvas)
+canvas.onpointerdown=e=>{down=[e.offsetX,e.offsetY]}
+canvas.onpointerup=e=>{
+  if(!down || !pick || Math.hypot(e.offsetX-down[0],e.offsetY-down[1])>10)return
+  const i=pick(e.offsetX/canvas.clientWidth,e.offsetY/canvas.clientHeight)
+  if(i>=0)$('stops').children[i].click()
+}
+canvas.onpointermove=e=>{
+  if(pick)canvas.style.cursor=pick(e.offsetX/canvas.clientWidth,e.offsetY/canvas.clientHeight)>=0?'pointer':'grab'
+  if(e.pointerType==='touch'&&!e.buttons)return
+  target=.29*(e.offsetX/canvas.clientWidth-.5)
+  if(!moving)redraw()
+}
+canvas.onpointerleave=()=>{target=0;redraw()}
+function syncMotion(){
+  $('motion').textContent=moving?'Ⅱ':'▶'
+  $('motion').title=moving?'Pause animation':'Resume animation'
+  $('motion').setAttribute('aria-label',$('motion').title)
+  redraw()
+}
+$('motion').onclick=()=>{moving=!moving;if(!moving)show(step);syncMotion()}
+motionPref.onchange=()=>{moving=!motionPref.matches;show(step);syncMotion()}
+stages.forEach((s,i)=>{
+  const b=document.createElement('button')
+  b.textContent=s
+  b.style.setProperty('--chip',['#ffb242','#4bbefa','#60e1ae','#ab8bf9','#ff82a0'][i])
+  b.onclick=()=>show([0,1,2,3,6][i])
+  $('stops').append(b)
+})
+// Keep every caption in the grid so switching steps never changes row heights.
+const captions=steps.map(([,title,body])=>{
+  const heading=document.createElement('h2')
+  const detail=document.createElement('p')
+  heading.textContent=title
+  detail.textContent=body
+  $('captions').append(heading,detail)
+  return [heading,detail]
+})
+function show(n,auto=false){
+  clearTimeout(timer)
+  step=(n+steps.length)%steps.length
+  playing=auto && step<steps.length-1
+  const [island]=steps[step]
+  Array.from($('stops').children).forEach((b,i)=>b.setAttribute('aria-pressed',island===i))
+  $('count').textContent='Step '+(step+1)+' of '+steps.length
+  captions.forEach((pair,i)=>pair.forEach(el=>el.setAttribute('aria-hidden',i!==step)))
+  $('tour').textContent=playing?'Pause walkthrough':step===6?'Replay walkthrough':step?'Continue walkthrough':'Play all steps'
+  $('play').innerHTML='<span class="playicon"></span>'+(playing?'Pause walkthrough':'Play walkthrough')
+  if(playing)timer=setTimeout(()=>show(step+1,true),6500)
+  redraw()
+}
+$('play').onclick=()=>{
+  show(playing?step:0,!playing)
+  $('workflow').scrollIntoView({block:'center'})
+}
+$('prev').onclick=()=>show(step-1)
+$('next').onclick=()=>show(step+1)
+$('tour').onclick=()=>show(step===6?0:step,!playing)
+show(0)
+syncMotion()
+
+const lessons=[
+  ['Meet AXE','Open a new chat in your empty project and check that the plugin is ready.',
+`$axe Show me how to start a new project. Wait for my idea.`,
+'AXE offers to start a project or make a quick fix. It waits for you to describe the work.'],
+  ['Start a project','Give AXE a small goal and two examples of the expected result.',
+`$axe-new Build a Python greeting. greet("Ada") should return "Hello, Ada!" and greet("") should return "Hello, friend!". Ask before closing the phase.`,
+'The agent shows you the scope, both expected greetings and the review settings. Ask for changes if anything is missing.'],
+  ['Plan','If the scope looks right, approve it and ask for a plan in the same reply.',
+`$axe-plan I approve this scope. Plan one phase with a task for the greeting and an integration check for both examples.`,
+'Look for one task, a check for Ada and a separate check that covers both Ada and an empty name.'],
+  ['Build and review','Start the first phase. If your agent gives you a review message, paste it into a fresh chat on the same provider and bring the reply back.',
+`$axe-build 1. Build and test the greeting. Have the reviewer check the empty name too. Fix any findings and show me the integration result.`,
+'If the first version returns “Hello, !”, the agent fixes the fallback, reruns the checks and requests another review. A correct first version goes straight to integration.'],
+  ['Approve','Check for both expected greetings and a separate integration review. Only approve once the agent asks and you agree with the result.',
+`I approve phase 1.`,
+'The agent confirms that the phase passed. The project keeps the decisions, checks and review history.'],
+  ['Resume','Open a fresh chat in the same project. Ask where things stand without retelling the story.',
+`$axe-status What passed, and is anything still open?`,
+'You should see a completed phase, the checks that passed and no open findings. This request leaves the project unchanged.']
+]
+const installs={
+  codex:['codex plugin marketplace add discordchatuser/axe\ncodex plugin add axe@axe'],
+  claude:['/plugin marketplace add discordchatuser/axe','/plugin install axe@axe'],
+  gemini:['gemini extensions install https://github.com/discordchatuser/axe']
+}
+let agent='codex',lesson=0
+function selectAgent(id){
+  agent=id
+  for(const name of Object.keys(installs))$(name).setAttribute('aria-pressed',name===id)
+  $('setup').replaceChildren()
+  installs[id].forEach((command,i)=>{
+    const box=document.createElement('div')
+    box.className='prompt'
+    const bar=document.createElement('div')
+    bar.className='bar'
+    bar.textContent=id==='claude'?'Claude Code chat · Message '+(i+1)+' of 2':'Terminal'
+    const button=document.createElement('button')
+    button.textContent=id==='claude'?'Copy message':'Copy command'+(id==='codex'?'s':'')
+    const code=document.createElement('code')
+    code.textContent=command
+    code.tabIndex=0
+    button.onclick=()=>copyText(code,button)
+    bar.append(button)
+    box.append(bar,code)
+    $('setup').append(box)
+  })
+  teach(lesson)
+}
+lessons.forEach(([name],i)=>{
+  const row=document.createElement('li')
+  const b=document.createElement('button')
+  b.innerHTML='<span>0'+(i+1)+'</span>'+name
+  b.onclick=()=>teach(i)
+  row.append(b)
+  $('lessons').append(row)
+})
+function teach(i){
+  lesson=i
+  const [name,body,prompt,expected]=lessons[i]
+  document.querySelectorAll('li button').forEach((b,j)=>b.setAttribute('aria-current',j===i?'step':'false'))
+  $('lesson-title').textContent=(i+1)+'. '+name
+  $('instruction').textContent=body
+  const start={codex:prompt,claude:prompt.replace(/^\$/, '/axe:'),gemini:prompt.replace(/^\$(axe[\w-]*) /,'Use the $1 skill. ')}
+  $('prompt').textContent=start[agent]
+  $('expected').textContent=expected
+  $('copy').textContent='Copy prompt'
+  $('back').disabled=!i
+  $('forward').textContent=i===lessons.length-1?'Start again':'Next step'
+}
+async function copyText(source,button){
+  const message=source.textContent
+  try{
+    await navigator.clipboard.writeText(message)
+    if(message===source.textContent)button.textContent='Copied'
+  }catch{
+    if(message!==source.textContent)return
+    getSelection().selectAllChildren(source)
+    button.textContent='Selected · copy manually'
+  }
+}
+$('copy').onclick=()=>copyText($('prompt'),$('copy'))
+function navigate(delta){
+  teach((lesson+delta)%lessons.length)
+  $('lesson-title').scrollIntoView({block:'start'})
+}
+$('forward').onclick=()=>navigate(1)
+$('back').onclick=()=>navigate(-1)
+for(const id of Object.keys(installs))$(id).onclick=()=>selectAgent(id)
+selectAgent('codex')
+
+</script></body></html>

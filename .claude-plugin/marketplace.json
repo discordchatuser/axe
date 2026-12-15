@@ -1,0 +1,11 @@
+{
+  "name": "axe",
+  "owner": { "name": "discordchatuser" },
+  "plugins": [
+    {
+      "name": "axe",
+      "source": "./",
+      "description": "Turn a brief into phases, tasks and reviewed changes."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "axe",
+  "version": "0.1.0",
+  "description": "Plan, build and review code in chat. Resume from local project records.",
+  "author": { "name": "discordchatuser" },
+  "repository": "https://github.com/discordchatuser/axe",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "AXE",
+    "shortDescription": "From brief to reviewed code",
+    "developerName": "discordchatuser",
+    "category": "Productivity",
+    "brandColor": "#086354",
+    "logo": "./AXE-mascot.png",
+    "defaultPrompt": ["Use AXE to plan my project.", "Show me our AXE progress."]
+  }
+}
