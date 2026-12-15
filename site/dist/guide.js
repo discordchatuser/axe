@@ -109,7 +109,7 @@ const lessons=[
 'The agent shows you the scope, both expected greetings and the review settings. Ask for changes if anything is missing.'],
   ['Plan','If the scope looks right, approve it and ask for a plan in the same reply.',
 `$axe:axe-plan I approve this scope. Plan one phase with a task for the greeting and an integration check for both examples.`,
-'Look for one task, a check for Ada and a separate check that covers both Ada and an empty name.'],
+'Expect one Easy task, since only the greeting function changes. Check Ada first, then both greetings together.'],
   ['Build and review','Start the first phase. If your agent gives you a review message, paste it into a fresh chat on the same provider and bring the reply back.',
 `$axe:axe-build 1. Build and test the greeting. Have the reviewer check the empty name too. Fix any findings and show me the integration result.`,
 'If the first version returns “Hello, !”, the agent fixes the fallback, reruns the checks and requests another review. A correct first version goes straight to integration.'],
@@ -118,7 +118,7 @@ const lessons=[
 'The agent confirms that the phase passed. The project keeps the decisions, checks and review history.'],
   ['Resume','Open a fresh chat in the same project. Ask where things stand without retelling the story.',
 `$axe:axe-status What passed, and is anything still open?`,
-'You should see a completed phase, the checks that passed and no open findings. This request leaves the project unchanged.']
+'Look for a short recap of the verified change and its checks. Open .axe/TASKS.md to read the history. Asking for status leaves the project unchanged.']
 ]
 const installs={
   codex:['codex plugin marketplace add discordchatuser/axe\ncodex plugin add axe@axe'],
