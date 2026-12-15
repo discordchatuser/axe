@@ -50,8 +50,9 @@ class Flow(unittest.TestCase):
         status = self.cli("status")
         verified, pending = tasks.read_text().split("\n## Pending\n")
         for report in (status, verified):
-            for term in ("Hard (migration)", "add.py handles sums ## Pending", "assert 1+1==2", "Human approval"):
+            for term in ("Hard (migration)", "add.py handles sums ## Pending", "Passed: 1+1=2", "Human approval"):
                 self.assertIn(term, report)
+            self.assertNotIn("assert 1+1==2", report)
             self.assertNotIn("Old verdict", report)
             self.assertNotIn("exit 1", report)
         self.assertIn("Task: Subtract — Medium", status)

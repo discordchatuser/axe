@@ -84,7 +84,7 @@ Three requests for fixes on one item pause work for your decision. Set a differe
 
 ## Local records
 
-Open the same project in a fresh chat and ask for progress. After a task passes its check, review and required approval, AXE pairs the reviewer's recap with the passing command and approval. Ask about an earlier task by name or read `.axe/TASKS.md`. It lists verified and pending tasks separately. AXE refreshes it after saving `state.json`, which remains the source of truth.
+Open the same project in a fresh chat and ask for progress. After a task passes its check, review and required approval, AXE pairs the reviewer's recap with the passing criterion and approval. Ask about an earlier task by name or read `.axe/TASKS.md`. It lists verified and pending tasks separately. AXE refreshes it after saving `state.json`, which remains the source of truth.
 
 Keep `.axe/PRD.md` and `.axe/state.json` together. AXE continues older projects in their existing `.harness/` folder. If both folders exist, AXE stops so you can choose which records to keep. Restore damaged records from a trusted backup. Keep secrets out of briefs, decisions, check arguments and findings. Check output stays out of the record. Inspect records before sharing.
 

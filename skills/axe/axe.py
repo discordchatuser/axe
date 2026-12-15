@@ -73,8 +73,8 @@ def task_line(item, recap=False):
     if item.get("estimates"):
         line += " — " + " → ".join(f"{e['difficulty']} ({e['reason']})" for e in item["estimates"])
     if recap and item["stage"] == "done":
-        passed, accepted, approved = item["history"][-3:]
-        line += f" — {accepted['note']} | {passed['note']} | {approved['note']}"
+        accepted, approved = item["history"][-2:]
+        line += f" — {accepted['note']} | Passed: {item['criterion']} | {approved['note']}"
     return " ".join(line.splitlines())
 
 
