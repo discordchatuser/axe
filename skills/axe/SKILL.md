@@ -28,7 +28,9 @@ Use one coordinator. Never edit state.json directly. Check for `.axe` and the ol
 
 ## Progress
 
-Read only. If absent, offer `axe-new` or `axe-quick`. Otherwise use the status report and only the relevant PRD and history. Summarize completed work, current phase and item, latest checks, unresolved findings, decisions and pending approval or blocker. Flag stale evidence or changed scope. Give one actionable chat reply or named skill. If complete, say what passed and any limits. Never advance or run a project check here.
+Read only. If absent, offer `axe-new` or `axe-quick`. On resume, show the last verified task, current phase and task, difficulty with reason and next action. Include relevant checks, open findings, decisions and approvals. Flag stale evidence or changed scope. If complete, say what passed and any limits. Never advance or run a project check here.
+
+Look up earlier results only when relevant. AXE refreshes `.axe/TASKS.md` from `state.json` after writes. Use the state history for failures, work in progress or a missing or stale file. Previous results give context only. Always check the current work.
 
 ## Engineering rules
 
@@ -47,7 +49,9 @@ Read only. If absent, offer `axe-new` or `axe-quick`. Otherwise use the status r
 
 ## Plan
 
-Require current scope approval. Map each requirement to an ordered outcome with `h phase "outcome" "integration check"`. Add at least one `h task "small change" "acceptance check"` before the next phase. Tasks attach to the last open phase only. Inspect `h status --all` first and after planning. Reuse an existing plan, resume gaps without duplicating work, and never insert tasks into a different phase. Show numbered outcomes, checks and the next action. Flag missing coverage before execution.
+Require current scope approval. Map each requirement to an ordered outcome with `h phase "outcome" "integration check"`. Add at least one `h task "small change" "acceptance check" --difficulty Easy --reason "One form label"` before the next phase. Tasks attach to the last open phase only. Inspect `h status --all` first and after planning. Resume gaps without duplicating work. Show numbered outcomes, estimates, checks and the next action. Flag missing coverage before execution.
+
+Rate each task by scope. **Easy** touches one area, **Medium** several areas in one system and **Hard** multiple systems. Always use **Hard** for access control, secrets, payments, possible data loss, migrations, production infrastructure or unclear impact. Give a short reason.
 
 ## Quick
 
@@ -56,6 +60,7 @@ Keep one focused request to one phase and one task. Use Scope, Plan, Execute and
 ## Execute
 
 - Follow status in order. Never jump to a later phase. For a missing task, return to Plan. For pending review, approval or a blocker, handle that step before editing. Implement or repair the current task only. For integration exercise the entire phase together, including interactions between tasks.
+- If evidence raises the difficulty, explain why and record the increase with the next check, e.g. `h check --difficulty Hard --reason "Requires a migration" -- PROGRAM ARG ...`. Keep prior estimates. Return to Scope before changing requirements. Difficulty never changes the model, checks or approvals.
 - Run `h check -- PROGRAM ARG ...` with a meaningful reproducible check for the criterion. Keep generated files outside the project. On failure or changed files, explain what failed, record useful diagnostics with `h note`, repair within scope and recheck. If unable to proceed, report the missing decision or access. Never replace a check with an empty pass.
 - On success follow Review. When status asks for human approval, show the specific result and wait. Task mode pauses after each reviewed task, phase mode after each reviewed integration, auto at neither. All require scope approval and stop at blockers. Reconfirm the same item, evidence, scope and pending approval on reply before `h approve`. Recheck and review changed files instead. Continue only within the requested work. Report checks, findings and remaining risks.
 
@@ -63,8 +68,8 @@ Keep one focused request to one phase and one task. Use Scope, Plan, Execute and
 
 1. Only review current passing evidence. If stale or missing, run the relevant check first. Never accept an old ticket. For a task and again for integration, start a fresh same-provider reviewer without the author's chat. Follow the saved self or cross choice instead if explicitly authorized. Never silently switch. For cross review confirm the provider, allowed files and evidence before sharing. Remove secrets and unrelated context.
 2. Supply only the current ticket, relevant requirements, changed files and diff or original behavior, check evidence and engineering rules. If isolation is unavailable, pause and give the user a ready-to-paste message containing this material and the instructions below for a clean chat with the chosen provider. Ask them to bring back the response. Keep the coordinator as sole writer.
-3. **Reviewer role:** When given a review handoff, inspect the evidence and relevant code read-only. Check the criterion, regressions, tests, complexity and wording. For integration verify the combined behavior. Return the supplied ticket and either “accept” with concrete evidence or “fix” with file, observed failure and smallest correction for each issue. Report missing evidence. Never change files, run writing tools or record your verdict.
-4. **Coordinator:** Verify the reply against fresh status, reviewer choice and ticket. Reject mismatches. Record `h review TICKET accept "evidence"` only with no open findings, otherwise `h review TICKET fix "finding"` for a valid fix verdict. Repair, recheck and get another review with the new ticket. At the configured limit stop and present the findings. Only after a human decision use `h unblock "decision"` to retain history and restart the retry budget. Return to Execute for the next authorized step. Never reuse task acceptance for integration.
+3. **Reviewer role:** When given a review handoff, inspect the evidence and relevant code read-only. Check the criterion, regressions, tests, complexity and wording. For integration verify the combined behavior. Return the supplied ticket and either “accept” with a short recap of what changed, why, key files, evidence and any nonblocking limits, or “fix” with file, observed failure and smallest correction for each issue. Report missing evidence. Never change files, run writing tools or record your verdict.
+4. **Coordinator:** Verify the reply against fresh status, reviewer choice and ticket. Reject mismatches. Record `h review TICKET accept "reviewer's recap"` only with no open findings, otherwise `h review TICKET fix "finding"` for a valid fix verdict. Repair, recheck and get another review with the new ticket. At the configured limit stop and present the findings. Only after a human decision use `h unblock "decision"` to retain history and restart the retry budget. In automatic runs, report one line per completed task. Return to Execute for the next authorized step. Never reuse task acceptance for integration.
 
 ## Sources
 

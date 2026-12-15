@@ -66,11 +66,13 @@ If the first version prints “Hello, !”, the reviewer should flag it. The age
 | Send this in chat | What happens |
 | --- | --- |
 | `$axe:axe-new Use brief.md and follow our existing conventions.` | The agent reads the project, preserves your brief and shows the local scope for approval. |
-| `$axe:axe-plan` | It turns approved requirements into ordered tasks and checks. |
+| `$axe:axe-plan` | It lists tasks, difficulty estimates and checks in order. |
 | `$axe:axe-build 1` | It works through the phase in order and stops at decisions. |
 | `$axe:axe-review` | It coordinates review of the current checked change. |
-| `$axe:axe-status` | It reports checks, findings and next steps without changing files. |
+| `$axe:axe-status` | It shows the last verified task, open findings and what comes next without changing files. |
 | `$axe:axe-quick Fix the broken settings link.` | It uses one task with the same safeguards. |
+
+Each task gets a short reason for its difficulty. **Easy** covers one area, **Medium** several areas in one system and **Hard** multiple systems. Access control, secrets, payments, possible data loss, migrations, production infrastructure and unclear impact always count as **Hard**. If new evidence raises the estimate, AXE keeps the original and explains the increase. The model and review steps stay the same.
 
 ## Decisions and review
 
@@ -81,6 +83,8 @@ By default, a fresh reviewer on the same provider sees only the relevant criteri
 Three requests for fixes on one item pause work for your decision. Set a different limit at setup, for example “Pause after two failed reviews.” Repairs require fresh checks and review.
 
 ## Local records
+
+Open the same project in a fresh chat and ask for progress. After a task passes its check, review and required approval, AXE pairs the reviewer's recap with the passing command and approval. Ask about an earlier task by name or read `.axe/TASKS.md`. It lists verified and pending tasks separately. AXE refreshes it after saving `state.json`, which remains the source of truth.
 
 Keep `.axe/PRD.md` and `.axe/state.json` together. AXE continues older projects in their existing `.harness/` folder. If both folders exist, AXE stops so you can choose which records to keep. Restore damaged records from a trusted backup. Keep secrets out of briefs, decisions, check arguments and findings. Check output stays out of the record. Inspect records before sharing.
 
