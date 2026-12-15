@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -37,18 +38,18 @@ class Flow(unittest.TestCase):
         self.cli("task", "Subtract", "2-1=1", "--difficulty", "Medium", "--reason", "CLI and parser")
         self.assertIn("Medium (CLI and parser)", self.cli("status", "--all"))
         tasks = self.state.with_name("TASKS.md")
-        self.cli("check", "--difficulty", "Hard", "--reason", "migration", "--", "false", ok=False)
+        self.cli("check", "--difficulty", "Hard", "--reason", "migration", "--", sys.executable, "-c", "exit(1)", ok=False)
         self.assertIn("Easy (one function) → Hard (migration)", self.cli("status"))
         self.cli("review", self.check(), "accept", "Old verdict")
         self.assertNotIn("Last verified", self.cli("status"))
-        self.assertNotIn("Old verdict", tasks.read_text())
+        self.assertNotIn("Old verdict", tasks.read_text(encoding="utf-8"))
         (self.root / "add.py").write_text("def add(a,b): return a+b")
         self.cli("approve", ok=False)
         self.assertIn("files changed", self.cli("status"))
         self.cli("review", self.check(), "accept", "add.py handles sums\n## Pending")
         self.cli("approve")
         status = self.cli("status")
-        verified, pending = tasks.read_text().split("\n## Pending\n")
+        verified, pending = tasks.read_text(encoding="utf-8").split("\n## Pending\n")
         for report in (status, verified):
             for term in ("Hard (migration)", "add.py handles sums ## Pending", "Passed: 1+1=2", "Human approval"):
                 self.assertIn(term, report)
@@ -64,17 +65,17 @@ class Flow(unittest.TestCase):
         self.assertIn("Last verified task: Subtract", status)
         self.assertIn("Integration", status)
         self.assertNotIn("add.py", status)
-        self.assertIn("add.py", tasks.read_text())
+        self.assertIn("add.py", tasks.read_text(encoding="utf-8"))
         self.state.with_name("PRD.md").write_text("New plan")
         self.cli("approve", "--replan")
-        self.assertNotIn("add.py", tasks.read_text())
+        self.assertNotIn("add.py", tasks.read_text(encoding="utf-8"))
         self.assertNotIn("Last verified", self.cli("status"))
 
     def test_bad_estimate_or_interrupted_check(self):
         self.start(estimate=("--difficulty", "Medium", "--reason", "two areas"))
         original = self.state.read_bytes()
         for level, reason in (("Unknown", "invalid"), ("Hard", " "), ("Easy", "less"), ("Medium", "same")):
-            self.cli("check", "--difficulty", level, "--reason", reason, "--", "true", ok=False)
+            self.cli("check", "--difficulty", level, "--reason", reason, "--", sys.executable, "-c", "pass", ok=False)
         self.cli("task", "Next", "works", "--difficulty", "Easy", ok=False)
         self.cli("check", "--difficulty", "Hard", "--reason", "migration", "--", "./missing", ok=False)
         self.assertEqual(original, self.state.read_bytes())
@@ -82,6 +83,20 @@ class Flow(unittest.TestCase):
         damaged["work"][0]["estimates"].append(dict(difficulty="Easy", reason="less"))
         self.state.write_text(json.dumps(damaged))
         self.cli("status", ok=False)
+
+    def test_history_and_promotion_on_windows_streams(self):
+        self.start(estimate=("--difficulty", "Easy", "--reason", "one area"))
+        tasks = self.state.with_name("TASKS.md")
+        tasks.write_bytes(tasks.read_bytes().replace(b"\n", b"\r\n"))
+        for args in (("check", "--difficulty", "Hard", "--reason", "migration",
+                      "--", sys.executable, "-c", "assert 1+1==2"), ("status",)):
+            report = subprocess.check_output(
+                [sys.executable, CLI, *args], cwd=self.root, encoding="cp1252",
+                env={**os.environ, "PYTHONIOENCODING": "cp1252"})
+            self.assertIn("Hard (migration)", report)
+            self.assertIn("Ticket ", report)
+        self.assertIn("Hard (migration)", tasks.read_text(encoding="utf-8"))
+        self.assertNotIn(b"\r\n", tasks.read_bytes())
 
     def test_history_is_optional(self):
         self.start()
@@ -91,7 +106,7 @@ class Flow(unittest.TestCase):
         self.assertFalse(tasks.exists())
         tasks.write_text("My own notes")
         self.assertIn("State saved", self.cli("note", "first"))
-        self.assertEqual(tasks.read_text(), "My own notes")
+        self.assertEqual(tasks.read_text(encoding="utf-8"), "My own notes")
         target = self.root / "notes"
         tasks.rename(target)
         tasks.symlink_to(target)
@@ -101,7 +116,7 @@ class Flow(unittest.TestCase):
         self.assertIn("Verified addition", self.cli("status"))
         tasks.unlink()
         self.cli("note", "refresh")
-        self.assertIn("Verified addition", tasks.read_text())
+        self.assertIn("Verified addition", tasks.read_text(encoding="utf-8"))
 
     def test_repair_resume(self):
         self.start("--mode", "auto")
@@ -113,7 +128,7 @@ class Flow(unittest.TestCase):
         status = self.cli("status")
         for term in ("Blocked", "Keep integers", "Problem 2"):
             self.assertIn(term, status)
-        self.cli("check", "true", ok=False)
+        self.cli("check", "--", sys.executable, "-c", "pass", ok=False)
         self.cli("unblock", "Use new test data")
         self.cli("review", self.check(), "accept", "Good")
         self.assertIn("Complete.", self.cli("review", self.check(), "accept", "Integrated"))

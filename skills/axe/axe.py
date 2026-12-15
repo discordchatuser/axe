@@ -55,7 +55,7 @@ def fingerprint():
 
 
 def replace(path, content, previous):
-    tmp = tempfile.NamedTemporaryFile(dir=ROOT, mode="w", encoding="utf-8", delete=False)
+    tmp = tempfile.NamedTemporaryFile(dir=ROOT, mode="w", encoding="utf-8", newline="\n", delete=False)
     try:
         with tmp as out:
             out.write(content)
@@ -88,7 +88,7 @@ def save(state, previous):
             require(not path.is_symlink() and path.is_file() and path.stat().st_nlink == 1,
                     "Linked or non-regular file.")
             prior = path.read_bytes()
-            require(prior.startswith(header.encode()), "File belongs to the project.")
+            require(prior.startswith((header.encode(), header.replace("\n", "\r\n").encode())), "File belongs to the project.")
         lines = [header]
         for section, done in (("Verified", True), ("Pending", False)):
             lines.append(f"\n## {section}\n\n")
@@ -349,4 +349,5 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(errors="backslashreplace")
     sys.exit(main())
