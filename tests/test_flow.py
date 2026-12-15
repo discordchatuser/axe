@@ -22,15 +22,85 @@ class Flow(unittest.TestCase):
         self.assertEqual(proc.returncode == 0, ok, proc.stdout + proc.stderr)
         return proc.stdout + proc.stderr
 
-    def start(self, *options):
+    def start(self, *options, estimate=()):
         self.assertIn("New project", self.cli("init", "--idea", "A counter", *options))
         self.cli("phase", "bad", "bad", ok=False)
         self.cli("approve")
         self.cli("phase", "Count", "Full suite")
-        self.cli("task", "Add", "1+1=2")
+        self.cli("task", "Add", "1+1=2", *estimate)
 
-    def check(self):
-        return self.cli("check", "--", sys.executable, "-c", "assert 1+1==2").split("Ticket ")[1].split()[0]
+    def check(self, assertion="assert 1+1==2"):
+        return self.cli("check", "--", sys.executable, "-c", assertion).split("Ticket ")[1].split()[0]
+
+    def test_task_recap(self):
+        self.start("--mode", "task", estimate=("--difficulty", "Easy", "--reason", "one function"))
+        self.cli("task", "Subtract", "2-1=1", "--difficulty", "Medium", "--reason", "CLI and parser")
+        self.assertIn("Medium (CLI and parser)", self.cli("status", "--all"))
+        tasks = self.state.with_name("TASKS.md")
+        self.cli("check", "--difficulty", "Hard", "--reason", "migration", "--", "false", ok=False)
+        self.assertIn("Easy (one function) → Hard (migration)", self.cli("status"))
+        self.cli("review", self.check(), "accept", "Old verdict")
+        self.assertNotIn("Last verified", self.cli("status"))
+        self.assertNotIn("Old verdict", tasks.read_text())
+        (self.root / "add.py").write_text("def add(a,b): return a+b")
+        self.cli("approve", ok=False)
+        self.assertIn("files changed", self.cli("status"))
+        self.cli("review", self.check(), "accept", "add.py handles sums\n## Pending")
+        self.cli("approve")
+        status = self.cli("status")
+        verified, pending = tasks.read_text().split("\n## Pending\n")
+        for report in (status, verified):
+            for term in ("Hard (migration)", "add.py handles sums ## Pending", "assert 1+1==2", "Human approval"):
+                self.assertIn(term, report)
+            self.assertNotIn("Old verdict", report)
+            self.assertNotIn("exit 1", report)
+        self.assertIn("Task: Subtract — Medium", status)
+        self.assertIn("Subtract", pending)
+        self.assertNotIn("Subtract", verified)
+        self.cli("review", self.check("assert 2-1==1"), "accept", "Subtraction works")
+        self.cli("approve")
+        status = self.cli("status")
+        self.assertIn("Last verified task: Subtract", status)
+        self.assertIn("Integration", status)
+        self.assertNotIn("add.py", status)
+        self.assertIn("add.py", tasks.read_text())
+        self.state.with_name("PRD.md").write_text("New plan")
+        self.cli("approve", "--replan")
+        self.assertNotIn("add.py", tasks.read_text())
+        self.assertNotIn("Last verified", self.cli("status"))
+
+    def test_bad_estimate_or_interrupted_check(self):
+        self.start(estimate=("--difficulty", "Medium", "--reason", "two areas"))
+        original = self.state.read_bytes()
+        for level, reason in (("Unknown", "invalid"), ("Hard", " "), ("Easy", "less"), ("Medium", "same")):
+            self.cli("check", "--difficulty", level, "--reason", reason, "--", "true", ok=False)
+        self.cli("task", "Next", "works", "--difficulty", "Easy", ok=False)
+        self.cli("check", "--difficulty", "Hard", "--reason", "migration", "--", "./missing", ok=False)
+        self.assertEqual(original, self.state.read_bytes())
+        damaged = json.loads(original)
+        damaged["work"][0]["estimates"].append(dict(difficulty="Easy", reason="less"))
+        self.state.write_text(json.dumps(damaged))
+        self.cli("status", ok=False)
+
+    def test_history_is_optional(self):
+        self.start()
+        tasks = self.state.with_name("TASKS.md")
+        tasks.unlink()
+        self.cli("status")
+        self.assertFalse(tasks.exists())
+        tasks.write_text("My own notes")
+        self.assertIn("State saved", self.cli("note", "first"))
+        self.assertEqual(tasks.read_text(), "My own notes")
+        target = self.root / "notes"
+        tasks.rename(target)
+        tasks.symlink_to(target)
+        self.cli("review", self.check(), "accept", "Verified addition")
+        self.assertTrue(tasks.is_symlink())
+        self.assertEqual(target.read_text(), "My own notes")
+        self.assertIn("Verified addition", self.cli("status"))
+        tasks.unlink()
+        self.cli("note", "refresh")
+        self.assertIn("Verified addition", tasks.read_text())
 
     def test_repair_resume(self):
         self.start("--mode", "auto")
@@ -101,8 +171,10 @@ class Flow(unittest.TestCase):
         ticket = self.check()
         legacy = self.root / ".harness"
         self.state.parent.rename(legacy)
+        (legacy / "TASKS.md").unlink()
         self.assertIn(ticket, self.cli("status"))
         self.cli("review", ticket, "accept", "OK")
+        self.assertIn("Automatic", (legacy / "TASKS.md").read_text())
         self.assertFalse(self.state.parent.exists())
         original = (legacy / "state.json").read_bytes()
         self.state.parent.mkdir()
@@ -117,4 +189,17 @@ class Flow(unittest.TestCase):
                 axe.save({}, original)
             with self.assertRaises(ValueError):
                 axe.save({}, b"stale")
-        self.assertEqual(original, self.state.read_bytes())
+            self.assertEqual(original, self.state.read_bytes())
+            state = json.loads(original)
+            state["decisions"].append("Kept after interrupted history write")
+            replace = axe.os.replace
+
+            def interrupt_history(src, dest):
+                if dest.name == "TASKS.md":
+                    raise OSError("interrupted")
+                replace(src, dest)
+
+            with patch("os.replace", interrupt_history), patch("sys.stderr") as stderr:
+                axe.save(state, original)
+                stderr.write.assert_called()
+        self.assertEqual(state, json.loads(self.state.read_bytes()))

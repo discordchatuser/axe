@@ -16,6 +16,7 @@ PRD = ROOT / "PRD.md"
 STATE = ROOT / "state.json"
 MODES = ("phase", "task", "auto")
 REVIEWERS = ("fresh", "self", "cross")
+LEVELS = ("Easy", "Medium", "Hard")
 SKIP = {".git", ROOT.name, ".venv", "__pycache__", "node_modules", ".pytest_cache", ".DS_Store"}
 
 
@@ -53,23 +54,61 @@ def fingerprint():
     return digest.hexdigest()
 
 
-def save(state, previous):
-    with tempfile.NamedTemporaryFile(dir=ROOT, mode="w", delete=False) as out:
-        tmp = Path(out.name)
-        try:
-            json.dump(state, out, indent=2, ensure_ascii=False)
-            out.write("\n")
+def replace(path, content, previous):
+    tmp = tempfile.NamedTemporaryFile(dir=ROOT, mode="w", encoding="utf-8", delete=False)
+    try:
+        with tmp as out:
+            out.write(content)
             out.flush()
             os.fsync(out.fileno())
-        except BaseException:
-            tmp.unlink(missing_ok=True)
-            raise
-    try:
-        require((STATE.read_bytes() if STATE.exists() else None) == previous,
-                "State changed in another session. Run status.")
-        os.replace(tmp, STATE)
+        require(not path.is_symlink() and (path.read_bytes() if path.exists() else None) == previous,
+                f"{path} changed in another session. Run status.")
+        os.replace(tmp.name, path)
     finally:
-        tmp.unlink(missing_ok=True)
+        Path(tmp.name).unlink(missing_ok=True)
+
+
+def task_line(item, recap=False):
+    line = item["title"]
+    if item.get("estimates"):
+        line += " — " + " → ".join(f"{e['difficulty']} ({e['reason']})" for e in item["estimates"])
+    if recap and item["stage"] == "done":
+        passed, accepted, approved = item["history"][-3:]
+        line += f" — {accepted['note']} | {passed['note']} | {approved['note']}"
+    return " ".join(line.splitlines())
+
+
+def save(state, previous):
+    replace(STATE, json.dumps(state, indent=2, ensure_ascii=False) + "\n", previous)
+    path = ROOT / "TASKS.md"
+    header = "# AXE tasks\n\nGenerated from state.json. Changes will be overwritten.\n"
+    try:
+        prior = None
+        if os.path.lexists(path):
+            require(not path.is_symlink() and path.is_file() and path.stat().st_nlink == 1,
+                    "Linked or non-regular file.")
+            prior = path.read_bytes()
+            require(prior.startswith(header.encode()), "File belongs to the project.")
+        lines = [header]
+        for section, done in (("Verified", True), ("Pending", False)):
+            lines.append(f"\n## {section}\n\n")
+            for item in state["work"]:
+                if item["kind"] == "task" and (item["stage"] == "done") == done:
+                    # Indent as code so review notes and commands stay literal Markdown.
+                    lines.append("    " + task_line(item, recap=True) + "\n")
+        replace(path, "".join(lines), prior)
+    except (OSError, ValueError) as error:
+        print(f"State saved. Could not refresh {path}: {error}", file=sys.stderr)
+
+
+def estimate(item, args):
+    if args.difficulty is not None or args.reason is not None:
+        require(item["kind"] == "task" and args.difficulty and args.reason,
+                "Use --difficulty and --reason together on a task.")
+        estimates = item.setdefault("estimates", [])
+        require(not estimates or LEVELS.index(args.difficulty) > LEVELS.index(estimates[-1]["difficulty"]),
+                "Only increase difficulty when new evidence warrants it.")
+        estimates.append(dict(difficulty=args.difficulty, reason=text(args.reason)))
 
 
 def needs_task(work, current):
@@ -96,6 +135,15 @@ def records(state):
         require(item["kind"] in ("task", "integration") and
                 item["stage"] in ("check", "review", "blocked", "approve", "done")
                 and isinstance(item["history"], list), "Invalid work record.")
+        if "estimates" in item:
+            estimates = item["estimates"]
+            require(item["kind"] == "task" and isinstance(estimates, list) and estimates,
+                    "Invalid task estimates.")
+            previous = -1
+            for entry in estimates:
+                text(entry["reason"])
+                require(entry["difficulty"] in LEVELS[previous + 1:], "Invalid task difficulty or increase.")
+                previous = LEVELS.index(entry["difficulty"])
         if item["stage"] == "done":
             require(not pending, "Out-of-order completion.")
         else:
@@ -125,12 +173,15 @@ def describe(state, current, scope):
         print(f"Next: inspect {PRD} and approve" +
               (" --replan to archive the previous plan." if state["work"] else "."))
         return
+    last = next((i for i in reversed(state["work"]) if i["kind"] == "task" and i["stage"] == "done"), None)
+    if last:
+        print("Last verified task:", task_line(last, recap=True))
     if not current:
         print("Next: add a phase." if not state["work"] else "Complete. All phases passed integration review.")
         return
     phase = next(i for i in state["work"] if i["kind"] == "integration" and i["stage"] != "done")
     print("Phase:", phase["title"])
-    print(current["kind"].capitalize() + ":", current["title"])
+    print(current["kind"].capitalize() + ":", task_line(current))
     print("Check:", current["criterion"])
     if not current["history"]:
         print("No checks run.")
@@ -187,7 +238,7 @@ def run(args):
     if cmd == "status":
         if args.all:
             for i, item in enumerate(work, 1):
-                print(f"{i}. {item['kind']} [{item['stage']}] {item['title']} — {item['criterion']}")
+                print(f"{i}. {item['kind']} [{item['stage']}] {task_line(item)} — {item['criterion']}")
         describe(state, current, scope)
         return
     if cmd == "approve" and state["scope"] != scope:
@@ -208,7 +259,9 @@ def run(args):
             else:
                 require(work and work[-1]["stage"] == "check" and not work[-1]["history"],
                         "Create an open phase first.")
-                work.insert(-1, add("task", args.title, args.criterion))
+                task = add("task", args.title, args.criterion)
+                estimate(task, args)
+                work.insert(-1, task)
         else:
             require(current is not None, "No open work.")
             require(not needs_task(work, current), "Add a task first.")
@@ -216,6 +269,7 @@ def run(args):
             history = current["history"]
             if cmd == "check":
                 require(stage != "blocked", "Human decision required.")
+                estimate(current, args)
                 command = args.argv
                 if command[:1] == ["--"]:
                     command = command[1:]
@@ -270,11 +324,16 @@ def main():
     init.add_argument("--limit", type=int, default=3)
     sub.add_parser("status", help="Show current work and handoff").add_argument("--all", action="store_true", help="Include the full plan in execution order")
     sub.add_parser("approve", help="Record human approval").add_argument("--replan", action="store_true")
-    for name in ("phase", "task"):
-        item = sub.add_parser(name, help="Append a " + name)
+    phase = sub.add_parser("phase", help="Append a phase")
+    task = sub.add_parser("task", help="Append a task")
+    for item in (phase, task):
         item.add_argument("title")
         item.add_argument("criterion")
-    sub.add_parser("check", help="Run an inspected command").add_argument("argv", nargs=argparse.REMAINDER)
+    check = sub.add_parser("check", help="Run an inspected command")
+    check.add_argument("argv", nargs=argparse.REMAINDER)
+    for parser in (task, check):
+        parser.add_argument("--difficulty", choices=LEVELS, type=str.capitalize)
+        parser.add_argument("--reason")
     review = sub.add_parser("review", help="Record the selected reviewer's verdict")
     review.add_argument("ticket")
     review.add_argument("verdict", choices=("accept", "fix"))
