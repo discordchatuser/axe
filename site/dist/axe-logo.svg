@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 68" fill="#14283c">
+  <title>AXE mascot</title>
+  <g stroke="#14283c" stroke-linejoin="round" stroke-width="4">
+    <path d="M50 20 80 4Q86 1 88 9Q98 34 87 60Q85 67 79 63L50 42Z" fill="#dbf3ff"/>
+    <path d="M44 19 73 7Q85 32 72 59L44 42Z" fill="#ff512b"/>
+    <rect x="25" y="4" width="18" height="11" rx="4" fill="#ffc448"/>
+    <rect x="3" y="17" width="17" height="29" rx="5" fill="#ff512b"/>
+    <rect x="11" y="11" width="53" height="42" rx="12" fill="#ff512b"/>
+  </g>
+  <rect x="17" y="20" width="41" height="27" rx="10"/>
+  <path stroke="#8dfff0" stroke-width="5" stroke-linecap="round" d="M27 29v6m21-6v6"/>
+  <path fill="none" stroke="#8dfff0" stroke-width="3" stroke-linecap="round" d="M34 37q3.5 4 7 0"/>
+  <path stroke="#ffc448" stroke-width="3" stroke-linecap="round" d="m69 24-2 6m8-6-2 6"/>
+  <path stroke="#14283c" stroke-width="3" stroke-linejoin="round" fill="#ffc448" d="M28 54l10 3 10-3v11l-10-3-10 3z"/>
+</svg>

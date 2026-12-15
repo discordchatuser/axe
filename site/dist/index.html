@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AXE · One workflow for your coding agents</title>
+<meta name="description" content="Plan, build and review code in agent chat with AXE. Explore the workflow in 3D, then try six copyable messages in your own project.">
+<link rel="icon" href="axe-logo.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="mascot.js"></script>
+<script defer src="world.js"></script>
+<script defer src="guide.js"></script>
+</head>
+<body>
+<div class="sky" id="home">
+<header>
+<a class="brand" href="#home"><img src="axe-logo.svg" width="54" height="38" alt="">AXE</a>
+<nav aria-label="Guide"><a href="#workflow">Workflow</a><a href="#tutorial">Tutorial</a><a href="#principles">Principles</a></nav>
+<a class="button dark small" download href="axe.zip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download<span> AXE</span></a>
+</header>
+<main>
+<div class="intro">
+<h1>Less code. <em>More done.</em></h1>
+<p>Plan, build, and review code right in your agent’s chat.<br>Switch between Codex, Claude, and Gemini without losing your place.</p>
+<div class="actions"><button id="play" class="button dark"><span class="playicon"></span>Play walkthrough</button><a class="button light" href="#tutorial">Try the tutorial</a></div>
+</div>
+<section id="workflow" aria-label="Interactive workflow">
+<div class="scene">
+<canvas aria-label="Five islands show the brief, plan, build, review and launch. The AXE mascot waves from the Build island. Select a step below to follow the work." role="img"></canvas>
+<button id="motion" class="circle" aria-label="Pause animation" title="Pause animation">Ⅱ</button>
+</div>
+<div class="deck">
+<div id="stops" role="group" aria-label="Workflow stages"></div>
+<div class="explain">
+<button class="circle" id="prev" aria-label="Previous step">‹</button>
+<div id="captions" aria-live="polite" aria-atomic="true"><div id="count"></div></div>
+<button class="circle" id="next" aria-label="Next step">›</button>
+</div>
+<button id="tour" class="textbutton">Play all steps</button>
+</div>
+</section>
+</main>
+</div>
+<section id="tutorial" class="content">
+<div class="eyebrow">Hands-on tutorial</div>
+<h2>Try a <em>tiny project.</em></h2>
+<p class="lede">Open an empty project in your coding agent. Send these messages one at a time to build a greeting that works even when the name is empty.</p>
+<div class="lesson">
+<aside><ol id="lessons"></ol><a class="button dark" download href="axe.zip">Download AXE</a></aside>
+<article>
+<h3 id="lesson-title"></h3>
+<p id="instruction"></p>
+<div class="prompt"><div class="bar"><span>Agent chat</span><button id="copy" aria-live="polite">Copy prompt</button></div><p id="prompt" tabindex="0"></p></div>
+<p id="expected" aria-live="polite"></p>
+<div class="between"><button id="back" class="textbutton">Previous</button><button class="button dark small" id="forward">Next step</button></div>
+</article>
+</div>
+<details><summary>How do I start in my agent?</summary>
+<p>Use the setup message above. Your agent needs project file access and Python 3.11 or later. Codex and Gemini can use <code>.agents/skills/</code>. Claude Code uses <code>.claude/skills/</code>. Reopen the project if needed.</p>
+<p>In Codex, send <code>$axe</code> for guidance. In Claude Code, choose the matching slash skill, such as <code>/axe-status</code>. In Gemini, ask “Use the axe-status skill.” If discovery fails, say “Read axe/SKILL.md in the project’s skills folder and follow it for this request.”</p></details>
+<details><summary>What if I just need a small fix?</summary>
+<p>Try “<code>$axe-quick Fix the broken settings link.</code>” You get one task with the same checks and review. For an existing brief, try “<code>$axe-new Use brief.md and follow our project conventions.</code>”</p></details>
+<details><summary>Who reviews the work?</summary>
+<p>Your agent asks a fresh reviewer on the same provider. If it cannot do that directly, it gives you a message to paste in a separate chat. Bring the response back. To request review of the current work, send <code>$axe-review</code>.</p>
+<p>At setup you can explicitly choose self-review or authorize specific evidence for another provider. Each fix needs new checks and another review. Three requests for fixes pause work for your decision by default. You can say “Pause after two failed reviews” at setup.</p></details>
+<details><summary>When do I approve?</summary><p>First, approve the exact scope. By default your agent asks again after each phase. At setup you can say “Ask after each task” or “Continue automatically.” Every mode checks the whole phase and stops on blockers. A revised scope needs your approval before the agent archives the old plan.</p></details>
+</section>
+<section id="principles"><div class="content">
+<div class="eyebrow">Engineering principles</div>
+<h2>Keep it <em>simple.</em></h2>
+<div class="rules">
+<div><h3>Reuse what works.</h3><p>Check existing code before adding a dependency. Make the smallest change that solves the whole problem.</p><a href="https://github.com/dietrichgebert/ponytail">Ponytail</a></div>
+<div><h3>Question each layer.</h3><p>Ask what breaks if a new abstraction goes away. If it has no job today, leave it out.</p><a href="https://grugbrain.dev/">Grug</a> · <a href="https://github.com/joshuadavidthomas/agent-skills/blob/main/grug-brained-dev/SKILL.md">Review skill</a></div>
+<div><h3>Write clear steps.</h3><p>Use one name for each idea. Give one instruction at a time. Say how to check the result.</p><a href="https://www.asd-ste100.org/">Adapted from ASD-STE100</a></div>
+</div></div></section>
+<footer><strong>AXE</strong><a href="https://github.com/discordchatuser/axe">GitHub</a><a href="#home">Back to top</a></footer>
+</body></html>
