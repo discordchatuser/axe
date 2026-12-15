@@ -75,6 +75,12 @@ class Guide(unittest.TestCase):
             if skill != "axe":
                 self.assertIn("../axe/SKILL.md", manifest)
 
+    def test_workflow_stages(self):
+        source = (SITE / "guide.js").read_text()
+        steps = source.split("const steps = [", 1)[1].split("\n]", 1)[0]
+        self.assertEqual(re.findall(r"^  \['([^']+)'", steps, re.M),
+                         ["Brief", "Plan", "Build", "Review", "Finish"])
+
     def test_chat_prompts(self):
         source = (SITE / "guide.js").read_text()
         prompts = re.findall(r'^`([^`]+)`,', source, re.M)

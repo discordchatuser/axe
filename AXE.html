@@ -562,15 +562,12 @@ const $ = id => document.getElementById(id)
 const canvas = document.querySelector('canvas')
 const motionPref = matchMedia('(prefers-reduced-motion: reduce)')
 const small = matchMedia('(max-width: 700px)')
-const stages = ['Brief','Plan','Build','Review','Finish']
 const steps = [
-  [0,'Agree on the outcome','Tell your agent “$axe:axe-new Build a greeting.” Explain what should happen for an empty name. Your agent shows you the scope for approval.'],
-  [1,'Make the work checkable','After you agree on the scope, ask $axe:axe-plan for a plan. The agent proposes a greeting function, a test for Ada and a check for both inputs together.'],
-  [2,'Build the smallest change','Send “$axe:axe-build 1”. The agent writes the greeting and checks that Ada gets “Hello, Ada!”. The passing check opens a review.'],
-  [3,'Catch a missing case','A fresh reviewer tries an empty name and gets “Hello, !”. The task stays open. AXE saves the finding so another session can pick it up.'],
-  [2,'Fix and recheck','The agent adds a fallback name and tests both cases. It asks for a new review of the repaired code.'],
-  [3,'Review the repair','The reviewer confirms “Hello, Ada!” and “Hello, friend!”. Three unsuccessful review rounds would pause work for your decision.'],
-  [4,'Verify the whole phase','The agent checks both greetings together and requests a separate integration review. After you approve, open a new chat and send $axe:axe-status to see what passed.']
+  ['Brief','Agree on the outcome','Tell your agent “$axe:axe-new Build a greeting.” Explain what should happen for an empty name. Your agent shows you the scope for approval.'],
+  ['Plan','Make the work checkable','After you agree on the scope, ask $axe:axe-plan for a plan. The agent proposes a greeting function, a test for Ada and a check for both inputs together.'],
+  ['Build','Build the smallest change','Send “$axe:axe-build 1”. The agent writes the greeting and checks that Ada gets “Hello, Ada!”. The passing check opens a review.'],
+  ['Review','Catch a missing case','The reviewer gets “Hello, !” for an empty name. The agent fixes the fallback and tests both cases. The reviewer then confirms “Hello, Ada!” and “Hello, friend!”.'],
+  ['Finish','Verify the whole phase','The agent checks both greetings together and requests a separate integration review. After you approve, open a new chat and send $axe:axe-status to see what passed.']
 ]
 let step=0, playing=false, moving=!motionPref.matches, timer
 let pick, down
@@ -581,7 +578,7 @@ function render(now){
   if(moving)elapsed+=dt
   last=now
   yaw+= (target-yaw)*(moving?.13:1)
-  pick=drawWorld(canvas,elapsed,steps[step][0],yaw+(moving?.028*Math.sin(elapsed*.65):0),small.matches,step===3)
+  pick=drawWorld(canvas,elapsed,step,yaw+(moving?.028*Math.sin(elapsed*.65):0),small.matches,step===3)
   if(visible && moving)frame=requestAnimationFrame(tick)
 }
 function tick(now){
@@ -621,11 +618,11 @@ function syncMotion(){
 }
 $('motion').onclick=()=>{moving=!moving;if(!moving)show(step);syncMotion()}
 motionPref.onchange=()=>{moving=!motionPref.matches;show(step);syncMotion()}
-stages.forEach((s,i)=>{
+steps.forEach(([label],i)=>{
   const b=document.createElement('button')
-  b.textContent=s
+  b.textContent=label
   b.style.setProperty('--chip',['#ffb242','#4bbefa','#60e1ae','#ab8bf9','#ff82a0'][i])
-  b.onclick=()=>show([0,1,2,3,6][i])
+  b.onclick=()=>show(i)
   $('stops').append(b)
 })
 // Keep every caption in the grid so switching steps never changes row heights.
@@ -641,11 +638,10 @@ function show(n,auto=false){
   clearTimeout(timer)
   step=(n+steps.length)%steps.length
   playing=auto && step<steps.length-1
-  const [island]=steps[step]
-  Array.from($('stops').children).forEach((b,i)=>b.setAttribute('aria-pressed',island===i))
+  Array.from($('stops').children).forEach((b,i)=>b.setAttribute('aria-pressed',step===i))
   $('count').textContent='Step '+(step+1)+' of '+steps.length
   captions.forEach((pair,i)=>pair.forEach(el=>el.setAttribute('aria-hidden',i!==step)))
-  $('tour').textContent=playing?'Pause walkthrough':step===6?'Replay walkthrough':step?'Continue walkthrough':'Play all steps'
+  $('tour').textContent=playing?'Pause walkthrough':step===steps.length-1?'Replay walkthrough':step?'Continue walkthrough':'Play all steps'
   $('play').innerHTML='<span class="playicon"></span>'+(playing?'Pause walkthrough':'Play walkthrough')
   if(playing)timer=setTimeout(()=>show(step+1,true),6500)
   redraw()
@@ -656,7 +652,7 @@ $('play').onclick=()=>{
 }
 $('prev').onclick=()=>show(step-1)
 $('next').onclick=()=>show(step+1)
-$('tour').onclick=()=>show(step===6?0:step,!playing)
+$('tour').onclick=()=>show(step===steps.length-1?0:step,!playing)
 show(0)
 syncMotion()
 
