@@ -338,6 +338,9 @@ def run(args):
 
 
 def main():
+    if sys.version_info < (3, 11):
+        sys.exit("AXE needs Python 3.11+. Run axe.py with a newer Python interpreter.")
+    sys.stdout.reconfigure(errors="backslashreplace")
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="command", required=True)
     init = sub.add_parser("init", help="Start with a PRD or idea")
@@ -375,5 +378,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(errors="backslashreplace")
     sys.exit(main())

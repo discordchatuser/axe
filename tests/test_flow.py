@@ -33,6 +33,11 @@ class Flow(unittest.TestCase):
     def check(self, assertion="assert 1+1==2"):
         return self.cli("check", "--", sys.executable, "-c", assertion).split("Ticket ")[1].split()[0]
 
+    def test_unsupported_python_reports_version_before_reading_records(self):
+        with patch.object(sys, "version_info", (3, 10)), patch.object(sys, "argv", ["axe.py", "status"]):
+            with self.assertRaisesRegex(SystemExit, r"Python 3\.11\+"):
+                axe.main()
+
     def test_task_recap(self):
         self.start("--mode", "task", estimate=("--difficulty", "Easy", "--reason", "one function"))
         self.cli("task", "Subtract", "2-1=1", "--difficulty", "Medium", "--reason", "CLI and parser")
