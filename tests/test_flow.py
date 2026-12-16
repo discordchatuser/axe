@@ -118,6 +118,52 @@ class Flow(unittest.TestCase):
         self.cli("note", "refresh")
         self.assertIn("Verified addition", tasks.read_text(encoding="utf-8"))
 
+    def test_compact_resume_and_unchanged_retry(self):
+        self.start()
+        self.cli("note", "Keep integers")
+        self.cli("note", "Support negatives")
+        self.cli("review", self.check(), "fix", "Check the lower bound")
+        check = ("--", sys.executable, "-c", "assert open('value').read() == '2'")
+        value = self.root / "value"
+        value.write_text("1")
+        self.cli("check", *check, ok=False)
+        before = self.state.read_bytes()
+        self.assertIn("--retry", self.cli("check", *check, ok=False))
+        self.cli("check", "--retry", " ", *check, ok=False)
+        self.assertEqual(self.state.read_bytes(), before)
+        retry = ("check", "--retry", "Restored test fixture outside project", *check)
+        self.assertIn("exit 1", self.cli(*retry, ok=False))
+        self.assertIn("--retry", self.cli(*retry, ok=False))
+        compact = self.cli("status")
+        full = self.cli("status", "--all")
+        self.assertNotIn("Keep integers", compact)
+        self.assertIn("Keep integers", full)
+        self.assertEqual(compact.count("exit 1"), 1)
+        self.assertEqual(full.count("exit 1"), 2)
+        for term in ("--all", "Support negatives", "Check the lower bound", "Restored test fixture"):
+            self.assertIn(term, compact)
+        value.write_text("2")
+        self.assertIn("fresh review", self.cli("check", *check))
+
+    def test_retry_compares_inputs_when_check_creates_a_file(self):
+        self.start()
+        check = ("check", "--", sys.executable, "-c",
+                 "from pathlib import Path; Path('result').write_text('ok')")
+        self.assertIn("Files changed", self.cli(*check, ok=False))
+        result = self.root / "result"
+        result.unlink()
+        self.assertIn("--retry", self.cli(*check, ok=False))
+        self.assertFalse(result.exists())
+        result.write_text("ok")
+        self.assertIn("fresh review", self.cli(*check))
+
+    def test_already_satisfied_still_needs_both_reviews(self):
+        self.start("--mode", "auto")
+        self.cli("review", self.check(), "accept", "Already satisfied")
+        self.assertIn("No checks run", self.cli("status"))
+        self.assertIn("All phases passed", self.cli("review", self.check(), "accept", "Verified together"))
+        self.assertEqual(list(self.root.iterdir()), [self.state.parent])
+
     def test_repair_resume(self):
         self.start("--mode", "auto")
         self.cli("note", "Keep integers")

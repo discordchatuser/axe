@@ -152,6 +152,8 @@ def records(state):
             pending = True
         for event in item["history"]:
             text(event["note"])
+            if "retry" in event:
+                text(event["retry"])
             require(event["result"] in ("pass", "fail", "fix", "accept", "release", "approved"),
                     "Invalid event.")
         if item["stage"] in ("review", "approve", "done"):
@@ -165,9 +167,12 @@ def records(state):
     return next((i for i in state["work"] if i["stage"] != "done"), None)
 
 
-def describe(state, current, scope):
+def describe(state, current, scope, full=False):
     print(f"Mode {state['mode']} | Reviewer {state['reviewer']} | Limit {state['limit']}")
-    for note in state["decisions"]:
+    decisions = state["decisions"]
+    if not full and len(decisions) > 1:
+        print(f"Showing the latest of {len(decisions)} decisions. Check status --all for constraints.")
+    for note in decisions if full else decisions[-1:]:
         print("Decision:", note)
     if state["scope"] != scope:
         print(f"Next: inspect {PRD} and approve" +
@@ -183,9 +188,19 @@ def describe(state, current, scope):
     print("Phase:", phase["title"])
     print(current["kind"].capitalize() + ":", task_line(current))
     print("Check:", current["criterion"])
-    if not current["history"]:
+    history = current["history"]
+    if not history:
         print("No checks run.")
-    for event in current["history"]:
+    elif not full:
+        latest = next((e for e in reversed(history) if e["result"] in ("pass", "fail")), None)
+        # Preserve outstanding findings even when a later check failed.
+        history = [e for e in history if e is latest or e is history[-1]
+                   or (e["result"] in ("fix", "release") and current["stage"] != "approve")]
+        if len(history) < len(current["history"]):
+            print("Earlier attempts available in status --all.")
+    for event in history:
+        if "retry" in event:
+            print("Retry:", event["retry"])
         print(event["result"], event["note"])
     stage = current["stage"]
     if stage in ("approve", "review") and current["snapshot"] != fingerprint():
@@ -239,7 +254,7 @@ def run(args):
         if args.all:
             for i, item in enumerate(work, 1):
                 print(f"{i}. {item['kind']} [{item['stage']}] {task_line(item)} — {item['criterion']}")
-        describe(state, current, scope)
+        describe(state, current, scope, args.all)
         return
     if cmd == "approve" and state["scope"] != scope:
         require(not work or args.replan, "PRD changed. Use approve --replan to archive existing progress.")
@@ -275,14 +290,24 @@ def run(args):
                     command = command[1:]
                 require(command, "Use check -- PROGRAM ARG ...")
                 before = fingerprint()
+                label = shlex.join(command)
+                retry = text(args.retry) if args.retry is not None else None
+                if history and history[-1]["result"] == "fail":
+                    last = history[-1]
+                    if last.get("snapshot") == before and last["note"].rpartition(" (exit ")[0] == label:
+                        require(retry and retry != last.get("retry"),
+                                "Same check failed on unchanged files. Change the approach or give new evidence with --retry.")
                 status = subprocess.run(command).returncode
                 require(STATE.read_bytes() == raw and PRD.read_bytes() == content, "Project records changed during check.")
                 after = fingerprint()
-                note = f"{shlex.join(command)} (exit {status})"
+                note = f"{label} (exit {status})"
                 if after != before:
                     note += " Files changed during check. Run a stable check."
                     status = 1
-                history.append(dict(result="fail" if status else "pass", note=note, snapshot=after))
+                # Compare retry inputs even if the failed check wrote files. A pass requires identical snapshots.
+                history.append(dict(result="fail" if status else "pass", note=note, snapshot=before))
+                if retry:
+                    history[-1]["retry"] = retry
                 current.update(snapshot=after, stage="check" if status else "review", ticket=secrets.token_hex(6))
             elif cmd == "unblock":
                 require(stage == "blocked", "No blocker to release.")
@@ -330,6 +355,7 @@ def main():
         item.add_argument("title")
         item.add_argument("criterion")
     check = sub.add_parser("check", help="Run an inspected command")
+    check.add_argument("--retry", help="New evidence for repeating a failed check on unchanged files")
     check.add_argument("argv", nargs=argparse.REMAINDER)
     for parser in (task, check):
         parser.add_argument("--difficulty", choices=LEVELS, type=str.capitalize)

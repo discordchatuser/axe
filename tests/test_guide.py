@@ -2,6 +2,7 @@ import base64
 import json
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -75,11 +76,9 @@ class Guide(unittest.TestCase):
             if skill != "axe":
                 self.assertIn("../axe/SKILL.md", manifest)
 
-    def test_workflow_stages(self):
-        source = (SITE / "guide.js").read_text()
-        steps = source.split("const steps = [", 1)[1].split("\n]", 1)[0]
-        self.assertEqual(re.findall(r"^  \['([^']+)'", steps, re.M),
-                         ["Brief", "Plan", "Build", "Review", "Finish"])
+    @unittest.skipUnless(shutil.which("node"), "Node.js is needed for the interactive guide test")
+    def test_workflow_counter(self):
+        subprocess.run(["node", ROOT / "tests/counter.cjs", SITE / "guide.js"], check=True)
 
     def test_chat_prompts(self):
         source = (SITE / "guide.js").read_text()

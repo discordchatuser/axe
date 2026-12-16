@@ -4,6 +4,8 @@
 
 Plan, build and review changes in your coding agent’s chat. AXE saves the scope, decisions and checks in the project so another session can pick up the work.
 
+The idea behind AXE is to cut unnecessary work and prove the rest. If the project already meets every requirement, a verified result with no edits counts as success.
+
 [![AXE interactive guide with the 3D mascot](AXE-preview.png)](AXE.html)
 
 ## Install once
@@ -78,14 +80,31 @@ Each task gets a short reason for its difficulty. **Easy** covers one area, **Me
 
 Reply in plain language. At the start, say “Ask after every task,” “Ask after each phase” (default), or “Continue automatically.” Every mode requires scope approval and stops at blockers. A change of scope needs a new approval before archiving prior work and replanning.
 
-By default, a fresh reviewer on the same provider sees only the relevant criteria, changes and evidence. If the agent cannot start an isolated reviewer, paste its handoff into a fresh chat and bring back the reply. You can explicitly choose self-review at setup or authorize sharing specific material with a named provider. The tracker checks whether a verdict is current. Reviewer identity and test coverage still require judgment.
+One agent coordinates the work. By default, it asks the same provider to start a new read-only reviewer without the author’s chat. The reviewer checks the requirements, code and evidence, then identifies anything safe to remove. Even an unchanged task needs a check and review. Integration gets its own check and a new reviewer.
+
+The coordinator reports how the review happened. If the host cannot isolate a reviewer, paste the handoff into a clean chat and bring back the reply. You can explicitly choose self-review at setup or authorize sharing specific material with a named provider. The tracker checks whether a verdict is current. Only the host controls what the reviewer inherits.
+
+For a bug fix, the agent runs the same regression test on the broken and corrected behavior when possible. If it cannot safely reproduce the fault, it reports the gap. An immediate repeat of a failed check on unchanged files requires new evidence, such as a restored service. Otherwise the agent changes its approach or explains what blocks progress.
 
 Three requests for fixes on one item pause work for your decision. Set a different limit at setup, for example “Pause after two failed reviews.” Repairs require fresh checks and review.
 
 ## Local records
 
-Open the same project in a fresh chat and ask for progress. After a task passes its check, review and required approval, AXE pairs the reviewer's recap with the passing criterion and approval. Ask about an earlier task by name or read `.axe/TASKS.md`. It lists verified and pending tasks separately. AXE refreshes it after saving `state.json`, which remains the source of truth.
+Open the same project in a fresh chat and ask for progress. Routine updates show the last verified task, latest decision, current check, open findings and next step. Ask for the full plan and history to see earlier decisions and attempts. The coordinator checks earlier constraints on resume. Read `.axe/TASKS.md` for verified and pending tasks. AXE refreshes it after saving `state.json`, which remains the source of truth.
 
 Keep `.axe/PRD.md` and `.axe/state.json` together. AXE continues older projects in their existing `.harness/` folder. If both folders exist, AXE stops so you can choose which records to keep. Restore damaged records from a trusted backup. Keep secrets out of briefs, decisions, check arguments and findings. Check output stays out of the record. Inspect records before sharing.
 
 Each check fingerprints project files, including untracked files. It skips `.git`, `.axe`, `.venv`, `node_modules`, `__pycache__`, `.pytest_cache` and `.DS_Store`. Links are hashed by target name only. Large trees may be slow. Keep generated output outside the project. Completed phases remain historical records.
+
+## Where AXE comes from
+
+[Get Shit Done](https://github.com/gsd-build/get-shit-done) inspired the path from a brief to phases and tasks. [Ponytail](https://github.com/dietrichgebert/ponytail) inspired the smallest complete change. [The Grug Brained Developer](https://grugbrain.dev/) and [Joshua David Thomas’s review skill](https://github.com/joshuadavidthomas/agent-skills/blob/main/grug-brained-dev/SKILL.md) inspired the question “What can we safely remove?” AXE adapts the short instructions and consistent vocabulary of [ASD-STE100 Simplified Technical English](https://www.asd-ste100.org/about.html).
+
+These studies informed the workflow. They evaluated other systems and benchmarks. AXE has no published performance results.
+
+| Design choice | Research behind it |
+| --- | --- |
+| Verify before editing | [FixedBench](https://arxiv.org/abs/2605.07769) found that agents often proposed changes to already resolved issues. Partial fixes also fooled them, so AXE checks the whole request. |
+| Show that a test catches the bug | [SWT-Bench](https://arxiv.org/abs/2406.12952) evaluates whether a test reproduces a reported issue on the original code and passes after the fix. |
+| Review complexity before deleting code | [How Much Do Coding Agents Over-Edit, and Why?](https://arxiv.org/abs/2611.34875) found that automated pruning with visible tests also removed needed code. |
+| Keep history available and recheck its relevance | [MemDev-Bench](https://arxiv.org/abs/2610.27524) found that previous work can help agents locate code, but reusing outdated assumptions can introduce failures. |
