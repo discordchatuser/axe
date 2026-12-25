@@ -80,13 +80,15 @@ Each task gets a short reason for its difficulty. **Easy** covers one area, **Me
 
 During planning and before edits, the coordinator follows the relevant code to its callers and tests. Ask “Before changing this, show me what depends on it and which tests cover it.” No extra command or installation is needed.
 
-The bundled [code map](skills/axe/code_map.py) reads local Python and relative JavaScript and TypeScript imports. It shows direct dependencies and traces importers back toward tests. For example, `tests/test_app.py:4 -> app.py` means line 4 imports the app. The map reads the working tree on demand, runs no project code and saves no index. It shows up to 40 links and skips hidden folders, common dependency and build folders, and files over 1 MB.
+The bundled [code map](skills/axe/code_map.py) reads local Python and relative JavaScript and TypeScript imports. It shows direct dependencies and traces importers back toward tests. For example, `tests/test_app.py:4 -> app.py` means line 4 imports the app. The map reads the working tree on demand, runs no project code and saves no index. It prioritizes direct test files within its 40-link limit. It skips hidden folders, common dependency and build folders, and files over 1 MB. If the target cannot be parsed, the map labels the gap and still shows known importers.
 
 If the project already has a trusted local [CodeGraph connection](https://github.com/colbymchenry/codegraph/blob/main/site/src/content/docs/reference/mcp-server.md), the agent can query symbols directly. The agent checks references in source and uses language tools or search for aliases, dynamic calls and other languages. The reviewer traces callers independently. See the shared [agent instructions](skills/axe/SKILL.md).
 
 ## Decisions and review
 
 Reply in plain language. At the start, say “Ask after every task,” “Ask after each phase” (default), or “Continue automatically.” Every mode requires scope approval and stops at blockers. A change of scope needs a new approval before archiving prior work and replanning.
+
+Each human approval of a task or phase applies to the exact reviewed result. Your agent handles the ticket. A new recorded constraint or a change to the checked files requires another check and review.
 
 One coordinator tracks approvals, checks and verdicts. It loads instructions as needed and handles exploration and building in the current chat by default. A delegated agent gets its own role and only the relevant task details.
 
@@ -100,6 +102,8 @@ By default, the same provider starts a fresh read-only reviewer without the auth
 
 The coordinator reports how the review happened. If the host cannot isolate a reviewer, paste the handoff into a clean chat and bring back the reply. You can explicitly choose self-review at setup or authorize sharing specific material with a named provider. The tracker checks whether a verdict is current. Only the host controls what the reviewer inherits.
 
+Acceptance requires the expected behavior, the observed result and a test or location for each case. For example, the empty-name fallback returned “Hello, friend!” in `test_app.py::test_empty`. The tracker requires these fields and rejects simple no-op checks such as an inline Python import alone. The reviewer judges whether the evidence proves the requirement. The recorded review method is the coordinator’s report.
+
 For a bug fix, the agent runs the same regression test on the broken and corrected behavior when possible. If it cannot safely reproduce the fault, it reports the gap. An immediate repeat of a failed check on unchanged files requires new evidence, such as a restored service. Otherwise the agent changes its approach or explains what blocks progress.
 
 Three requests for fixes on one item pause work for your decision. Set a different limit at setup, for example “Pause after two failed reviews.” Repairs require fresh checks and review.
@@ -110,7 +114,9 @@ If two fixes rely on the same assumption and both fail, the Builder tests that a
 
 After approval, AXE can remember one short project check for the next session. The coordinator verifies it against current scripts before reuse and replaces it when the procedure changes. Important decisions appear in `.axe/TASKS.md` with a reason and evidence, for example “Keep integer cents to avoid rounding drift. See test_totals.py:18.” Each entry is limited to 240 characters. Keep secrets and raw logs out of both.
 
-Open the same project in a fresh chat and ask for progress. Routine updates show the last verified task, latest decision, current check, open findings and next step. Ask for the full plan and history to see earlier decisions and attempts. The coordinator checks earlier constraints on resume. Read `.axe/TASKS.md` for verified and pending tasks. AXE refreshes it after saving `state.json`, which remains the source of truth.
+Open the same project in a fresh chat and ask for progress. Routine updates show the last verified task, latest note, current check, open findings and next step. Ask for the full plan to see approved decisions and evidence under each task and integration. The coordinator checks earlier constraints on resume. Read `.axe/TASKS.md` for verified results and pending tasks. AXE refreshes it after saving `state.json`, which remains the source of truth.
+
+AXE saves the exact approved PRD in `state.json` and archives it with the old plan when scope changes. For older records, AXE can capture the original text on the next write while the PRD still matches its approved hash. Keep a backup before changing a legacy brief. A hash alone cannot recover missing text. Previously completed work remains in history. An older result awaiting approval needs a new check and review if it lacks evidence.
 
 Keep `.axe/PRD.md` and `.axe/state.json` together. AXE continues older projects in their existing `.harness/` folder. If both folders exist, AXE stops so you can choose which records to keep. Restore damaged records from a trusted backup. Keep secrets out of briefs, decisions, check arguments and findings. Check output stays out of the record. Inspect records before sharing.
 

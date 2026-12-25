@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run from the project root. The agent supplies the plan and review judgments."""
 import argparse
+import ast
 import hashlib
 import json
 import os
@@ -34,6 +35,24 @@ def brief(value):
     require(isinstance(value, str) and value.isprintable() and len(value) <= 240,
             "Use one line of at most 240 characters.")
     return text(value)
+
+
+def check_command(command):
+    require(command, "Use check -- PROGRAM ARG ...")
+    program = Path(command[0]).name.lower().removesuffix(".exe")
+    require(program != "true", "Choose a check that exercises the criterion.")
+    # shortcut: catch inline Python no-ops. Leave task-specific coverage to the reviewer.
+    if not program.startswith("python") or "-c" not in command[1:-1]:
+        return
+    index = command.index("-c")
+    if any(not opt.startswith("-") or opt in ("-m", "--") for opt in command[1:index]):
+        return
+    try:
+        body = ast.parse(command[index + 1]).body
+    except SyntaxError:
+        return  # Let the actual interpreter report syntax errors.
+    require(any(not isinstance(node, (ast.Import, ast.ImportFrom, ast.Pass)) for node in body),
+            "An import or pass alone proves no behavior. Check an observable result.")
 
 
 def fingerprint():
@@ -84,6 +103,11 @@ def task_line(item, recap=False):
     return " ".join(line.splitlines())
 
 
+def proof_lines(verdict):
+    for expected, observed, source in verdict.get("evidence", []):
+        yield f"Expected: {expected} | Observed: {observed} | Evidence: {source} | Review: {verdict['via']}"
+
+
 def save(state, previous):
     replace(STATE, json.dumps(state, indent=2, ensure_ascii=False) + "\n", previous)
     path = ROOT / "TASKS.md"
@@ -104,9 +128,16 @@ def save(state, previous):
         for section, done in (("Verified", True), ("Pending", False)):
             lines.append(f"\n## {section}\n\n")
             for item in state["work"]:
-                if item["kind"] == "task" and (item["stage"] == "done") == done:
-                    # Indent as code so review notes and commands stay literal Markdown.
+                if (item["stage"] == "done") != done:
+                    continue
+                if item["kind"] == "integration":
+                    if not done or "evidence" not in item["history"][-2]:
+                        continue
+                    lines.append("    Integration: " + task_line(item) + "\n")
+                else:
                     lines.append("    " + task_line(item, recap=True) + "\n")
+                if done:
+                    lines.extend(f"      {line}\n" for line in proof_lines(item["history"][-2]))
         replace(path, "".join(lines), prior)
     except (OSError, ValueError) as error:
         print(f"State saved. Could not refresh {path}: {error}", file=sys.stderr)
@@ -123,8 +154,10 @@ def estimate(item, args):
 
 
 def needs_task(work, current):
+    if current["kind"] != "integration":
+        return False
     pos = work.index(current)
-    return current["kind"] == "integration" and (pos == 0 or work[pos-1]["kind"] != "task")
+    return pos == 0 or work[pos-1]["kind"] != "task"
 
 
 def records(state):
@@ -139,6 +172,9 @@ def records(state):
         brief(state["verify"])
     if state["scope"] is not None:
         require(len(text(state["scope"])) == 64, "Invalid scope.")
+    if "approved_prd" in state:
+        require(hashlib.sha256(state["approved_prd"].encode()).hexdigest() == state["scope"],
+                "Stored approval does not match its PRD.")
     work = state["work"]
     require(not work or (state["scope"] and work[-1]["kind"] == "integration"), "Invalid plan.")
     pending = False
@@ -165,6 +201,19 @@ def records(state):
             pending = True
         for event in item["history"]:
             text(event["note"])
+            if "via" in event:
+                require(event["result"] in ("fix", "accept") and
+                        (event["via"] == state["reviewer"] or
+                         event["via"] == "handoff" and state["reviewer"] != "self"),
+                        "Review method does not match the project settings.")
+            if "evidence" in event:
+                evidence = event["evidence"]
+                require(event["result"] == "accept" and "via" in event and
+                        isinstance(evidence, list) and evidence, "Only acceptance can include evidence.")
+                for row in evidence:
+                    require(isinstance(row, list) and len(row) == 3, "Invalid review evidence.")
+                    for value in row:
+                        brief(value)
             for key in ("verify", "decision"):
                 if key in event:
                     require(event["result"] == "accept", "Only accepted reviews can include guidance or decisions.")
@@ -184,7 +233,7 @@ def records(state):
     return next((i for i in state["work"] if i["stage"] != "done"), None)
 
 
-def describe(state, current, scope, full=False):
+def describe(state, current, scope, full=False, *, snapshot=None):
     print(f"Mode {state['mode']} | Reviewer {state['reviewer']} | Limit {state['limit']}")
     decisions = state["decisions"]
     if not full and len(decisions) > 1:
@@ -220,15 +269,22 @@ def describe(state, current, scope, full=False):
             print("Retry:", event["retry"])
         print(event["result"], event["note"])
     stage = current["stage"]
-    if stage in ("approve", "review") and current["snapshot"] != fingerprint():
+    if stage in ("approve", "review") and current["snapshot"] != (snapshot or fingerprint()):
         print("Next: files changed. Run check again.")
     elif stage == "review":
         print(f"Next: {state['reviewer']} review. Ticket {current['ticket']}")
-        print("Inspect the change, check evidence and apply the skill rules. Return accept or fix with reasons.")
+        print("Return accept with expected behavior, observed result and source per case, or fix with findings.")
     elif stage == "blocked":
         print("Blocked. A human must decide how to proceed. Record the decision with unblock.")
     elif stage == "approve":
-        print("Next: get human approval and run approve.")
+        if "evidence" not in history[-1]:
+            print("Next: legacy review lacks evidence. Recheck and review again.")
+            return
+        for line in proof_lines(history[-1]):
+            print(line)
+        print(f"Next: get human approval for this result. Ticket {current['ticket']}")
+    elif history and history[-1]["result"] in ("pass", "accept"):
+        print("Next: decision changed. Recheck and review under the new constraints.")
     elif needs_task(state["work"], current):
         print("Next: add a task.")
     else:
@@ -266,25 +322,43 @@ def run(args):
     current = records(state)
     work = state["work"]
     content = PRD.read_bytes()
-    text(content.decode())
+    prd = content.decode()
+    text(prd)
     scope = hashlib.sha256(content).hexdigest()
     status = 0
+    snapshot = None
     if cmd == "status":
         if "verify" in state:
             print("Project check:", state["verify"])
         if args.all:
             for i, item in enumerate(work, 1):
                 print(f"{i}. {item['kind']} [{item['stage']}] {task_line(item)} — {item['criterion']}")
+                if item["stage"] == "done":
+                    verdict = item["history"][-2]
+                    if "decision" in verdict:
+                        print("   Decision:", verdict["decision"])
+                    for line in proof_lines(verdict):
+                        print("  ", line)
         describe(state, current, scope, args.all)
         return
-    if cmd == "approve" and state["scope"] != scope:
+    if state["scope"] == scope:
+        state.setdefault("approved_prd", prd)  # Capture a legacy brief while its hash still matches.
+    if cmd == "approve" and args.ticket is None:
+        require(state["scope"] != scope, "PRD unchanged. Use approve --ticket TICKET for reviewed work.")
+        require(not args.replan or work, "There is no plan to archive.")
         require(not work or args.replan, "PRD changed. Use approve --replan to archive existing progress.")
-        if work:
-            state.setdefault("archives", []).append(dict(scope=state["scope"], work=work))
+        if state["scope"] is not None:
+            previous = state.get("approved_prd")
+            if previous is None:
+                print("Legacy approval has no saved PRD text. Keep the original backup.", file=sys.stderr)
+            state.setdefault("archives", []).append(dict(scope=state["scope"], prd=previous, work=work))
             state["work"] = []
-        state["scope"] = scope
+        state.update(scope=scope, approved_prd=prd)
     elif cmd == "note":
         state["decisions"].append(text(args.reason))
+        if current and current["stage"] in ("review", "approve"):
+            current["stage"] = "check"
+            current.pop("ticket")
     else:
         require(scope == state["scope"], "Approve the current PRD first.")
         if cmd in ("phase", "task"):
@@ -309,7 +383,7 @@ def run(args):
                 command = args.argv
                 if command[:1] == ["--"]:
                     command = command[1:]
-                require(command, "Use check -- PROGRAM ARG ...")
+                check_command(command)
                 before = fingerprint()
                 label = shlex.join(command)
                 retry = text(args.retry) if args.retry is not None else None
@@ -320,26 +394,29 @@ def run(args):
                                 "Same check failed on unchanged files. Change the approach or give new evidence with --retry.")
                 status = subprocess.run(command).returncode
                 require(STATE.read_bytes() == raw and PRD.read_bytes() == content, "Project records changed during check.")
-                after = fingerprint()
+                snapshot = fingerprint()
                 note = f"{label} (exit {status})"
-                if after != before:
+                if snapshot != before:
                     note += " Files changed during check. Run a stable check."
                     status = 1
                 # Compare retry inputs even if the failed check wrote files. A pass requires identical snapshots.
                 history.append(dict(result="fail" if status else "pass", note=note, snapshot=before))
                 if retry:
                     history[-1]["retry"] = retry
-                current.update(snapshot=after, stage="check" if status else "review", ticket=secrets.token_hex(6))
+                current.update(snapshot=snapshot, stage="check" if status else "review", ticket=secrets.token_hex(6))
             elif cmd == "unblock":
                 require(stage == "blocked", "No blocker to release.")
                 history.append(dict(result="release", note=text(args.reason)))
                 current["stage"] = "check"
             else:
                 require(stage == ("review" if cmd == "review" else "approve"), "Wrong step. Run status.")
-                require(current["snapshot"] == fingerprint(), "Files changed. Run check again.")
+                require(args.ticket == current["ticket"], "Expired or incorrect review ticket.")
+                snapshot = fingerprint()
+                require(current["snapshot"] == snapshot, "Files changed. Run check again.")
                 if cmd == "review":
-                    require(args.ticket == current["ticket"], "Expired or incorrect review ticket.")
-                    history.append(dict(result=args.verdict, note=text(args.reason), ticket=args.ticket))
+                    history.append(dict(result=args.verdict, note=text(args.reason), ticket=args.ticket, via=args.via))
+                    if args.evidence:
+                        history[-1]["evidence"] = args.evidence
                     for key in ("verify", "decision"):
                         value = getattr(args, key)
                         if value is not None:
@@ -349,8 +426,10 @@ def run(args):
                         rounds = sum(e["result"] == "fix" for e in history[last+1:])
                         current["stage"] = "blocked" if rounds >= state["limit"] else "check"
                     else:
+                        require(args.evidence, "Acceptance requires --evidence EXPECTED OBSERVED SOURCE.")
                         current["stage"] = "approve"
                 if current["stage"] == "approve":
+                    require("evidence" in history[-1], "Legacy review lacks evidence. Recheck and review again.")
                     human = cmd == "approve"
                     gate = "task" if current["kind"] == "task" else "phase"
                     if human or state["mode"] != gate:
@@ -360,7 +439,7 @@ def run(args):
                         current["stage"] = "done"
     next_item = records(state)
     save(state, raw)
-    describe(state, next_item, scope)
+    describe(state, next_item, scope, snapshot=snapshot)
     return 1 if status else 0
 
 
@@ -378,7 +457,9 @@ def main():
     init.add_argument("--reviewer", choices=REVIEWERS, default="fresh")
     init.add_argument("--limit", type=int, default=3)
     sub.add_parser("status", help="Show current work and handoff").add_argument("--all", action="store_true", help="Include the full plan in execution order")
-    sub.add_parser("approve", help="Record human approval").add_argument("--replan", action="store_true")
+    approval = sub.add_parser("approve", help="Record human approval").add_mutually_exclusive_group()
+    approval.add_argument("--replan", action="store_true")
+    approval.add_argument("--ticket", help="Ticket shown with the result awaiting approval")
     phase = sub.add_parser("phase", help="Append a phase")
     task = sub.add_parser("task", help="Append a task")
     for item in (phase, task):
@@ -394,6 +475,8 @@ def main():
     review.add_argument("ticket")
     review.add_argument("verdict", choices=("accept", "fix"))
     review.add_argument("reason")
+    review.add_argument("--via", choices=(*REVIEWERS, "handoff"), required=True)
+    review.add_argument("--evidence", nargs=3, action="append", metavar=("EXPECTED", "OBSERVED", "SOURCE"))
     review.add_argument("--verify", help="Reusable project check and expected result")
     review.add_argument("--decision", help="Important choice, reason and evidence for TASKS.md")
     for name in ("note", "unblock"):

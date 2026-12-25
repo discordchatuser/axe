@@ -32,6 +32,27 @@ class CodeMap(unittest.TestCase):
         self.assertIn("truncated", result)
         self.assertEqual(result.count(" -> "), 40)
 
+    def test_direct_tests_come_before_many_importers(self):
+        self.write("main.ts", "")
+        for i in range(43):
+            self.write(f"app{i}.ts", "import './main'")
+        self.write("tests/main.ts", "import '../main'")
+        self.write("z.spec.tsx", "import './main'")
+        self.write("z.test.js", "require('./main')")
+        result = self.query("main.ts")
+        for name in ("tests/main.ts", "z.spec.tsx", "z.test.js"):
+            self.assertIn(f"{name}:1 -> main.ts", result)
+        self.assertEqual(result.count(" -> "), 40)
+        self.assertIn("truncated", result)
+
+    def test_skipped_target_is_explicit_and_keeps_known_importers(self):
+        self.write("app.py", "import main")
+        for source in ("def broken(", " " * 1_000_001):
+            self.write("main.py", source)
+            result = self.query("main.py")
+            self.assertIn("Target skipped", result)
+            self.assertIn("app.py:1 -> main.py", result)
+
     def test_python_map_reads_current_files_without_running_them(self):
         self.write("pkg/greet.py", "from .text import clean\nraise RuntimeError()")
         self.write("pkg/text.py", "def clean(s): return s.strip()")

@@ -13,6 +13,11 @@ LIMIT = 40
 IMPORT = re.compile(r"""\b(?:from\s*|import\s*\(?\s*|require\s*\(\s*)['"](\.\.?/[^'"\n]+)['"]""")
 
 
+def is_test(path):
+    return (path.stem.startswith("test_") or path.stem.endswith(("_test", ".test", ".spec"))
+            or any(part in ("test", "tests", "__tests__") for part in path.parts[:-1]))
+
+
 def sources(extensions):
     for base, dirs, files in os.walk("."):
         dirs[:] = [d for d in dirs if d not in SKIP and not d.startswith(".")]
@@ -78,11 +83,11 @@ def main():
     imports = python_imports if python else js_imports
     incoming = defaultdict(dict)
     outgoing = {}
-    skipped = 0
+    skipped = set()
     for path in sorted(files):
         try:
             if path.stat().st_size > 1_000_000:
-                skipped += 1
+                skipped.add(path)
                 continue
             for line, dependency in imports(path, path.read_text(encoding="utf-8-sig"), files):
                 if dependency != path:
@@ -90,19 +95,22 @@ def main():
                     if path == target:
                         outgoing.setdefault(dependency, line)
         except (OSError, UnicodeError, SyntaxError, RecursionError):
-            skipped += 1
+            skipped.add(path)
 
-    print(f"Import hints for {target} ({skipped} files skipped). Verify references in source.")
+    print(f"Import hints for {target} ({len(skipped)} files skipped). Verify references in source.")
+    if target in skipped:
+        print("Target skipped. Its own imports are unknown. Check size, encoding and syntax.")
     edges = []
     queue = deque([target])
     seen = {target}
     while queue and len(edges) <= LIMIT:
         dependency = queue.popleft()
-        for path, line in incoming[dependency].items():
+        importers = incoming[dependency]
+        for path in sorted(importers, key=is_test, reverse=True):
             if path not in seen:
                 seen.add(path)
                 queue.append(path)
-                edges.append(f"{path}:{line} -> {dependency}")
+                edges.append(f"{path}:{importers[path]} -> {dependency}")
         if dependency == target:
             edges.extend(f"{target}:{line} -> {dep}" for dep, line in outgoing.items())
     for edge in edges[:LIMIT]:

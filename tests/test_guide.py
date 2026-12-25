@@ -130,15 +130,22 @@ class Guide(unittest.TestCase):
 
         named = 'assert greet("Ada") == "Hello, Ada!"'
         first = check(named)
-        self.assertIn("fix Empty input", run("review", first, "fix", "Empty input lacks a fallback"))
+        self.assertIn("fix Empty input", run("review", first, "fix", "Empty input lacks a fallback",
+                                             "--via", "fresh"))
         code.write_text("""def greet(name): return f"Hello, {name or 'friend'}!"\n""")
         repaired = check(named + '; assert greet("") == "Hello, friend!"')
         self.assertNotEqual(first, repaired)
-        self.assertIn("Integration", run("review", repaired, "accept", "Both greetings match"))
+        self.assertIn("Integration", run("review", repaired, "accept", "Both greetings match",
+                                         "--via", "fresh",
+                                         "--evidence", "Greet Ada", "Hello, Ada!", "Named assertion",
+                                         "--evidence", "Greet a friend for empty input", "Hello, friend!", "Fallback assertion"))
         combined = check('assert list(map(greet, ["Ada", ""])) == ["Hello, Ada!", "Hello, friend!"]')
-        self.assertIn("human approval", run("review", combined, "accept", "Both outputs together"))
-        run("approve")
+        self.assertIn("human approval", run("review", combined, "accept", "Both outputs together",
+                                            "--via", "fresh", "--evidence", "Both in order",
+                                            "Hello, Ada! then Hello, friend!", "List assertion"))
+        run("approve", "--ticket", combined)
         self.assertIn("All phases passed integration review.", run("status"))
+        self.assertIn("Fallback assertion", run("status", "--all"))
         state = json.loads((self.project / ".axe/state.json").read_text())
         self.assertEqual([e["result"] for e in state["work"][0]["history"]],
                          ["pass", "fix", "pass", "accept", "approved"])
