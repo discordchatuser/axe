@@ -76,6 +76,35 @@ class Flow(unittest.TestCase):
         self.assertNotIn("add.py", tasks.read_text(encoding="utf-8"))
         self.assertNotIn("Last verified", self.cli("status"))
 
+    def test_verified_guidance_and_decision_trail(self):
+        self.start("--mode", "task")
+        tasks = self.state.with_name("TASKS.md")
+        ticket = self.check()
+        guide = "Start with make dev. Run make test and expect two passes."
+        decision = "Keep integers for exact sums. See test_add.py:8."
+        for args in (("fix", "--verify", guide), ("accept", "--decision", "x" * 241),
+                     ("accept", "--verify", "two\nlines")):
+            self.cli("review", ticket, args[0], "Review", *args[1:], ok=False)
+        self.cli("review", ticket, "accept", "OK", "--verify", "Stale", "--decision", "Obsolete")
+        self.assertNotIn("Stale", self.cli("status"))
+        self.assertNotIn("Obsolete", tasks.read_text())
+        (self.root / "sum.py").write_text("total = 2")
+        self.cli("approve", ok=False)
+        self.cli("review", self.check(), "accept", "OK", "--verify", guide, "--decision", decision)
+        self.cli("approve")
+        self.assertIn(guide, self.cli("status"))
+        self.assertNotIn(decision, self.cli("status"))
+        self.cli("note", "Private working note")
+        trail = tasks.read_text()
+        self.assertIn(decision, trail)
+        for hidden in ("Obsolete", "Private working note", "assert 1+1", guide):
+            self.assertNotIn(hidden, trail)
+        self.cli("review", self.check(), "accept", "Integrated", "--verify", "Run make ci")
+        status = self.cli("status")
+        self.assertIn("Run make ci", status)
+        self.assertNotIn(guide, status)
+        self.assertEqual(tasks.read_text().count(decision), 1)
+
     def test_bad_estimate_or_interrupted_check(self):
         self.start(estimate=("--difficulty", "Medium", "--reason", "two areas"))
         original = self.state.read_bytes()
@@ -145,10 +174,13 @@ class Flow(unittest.TestCase):
         self.assertIn("Keep integers", full)
         self.assertEqual(compact.count("exit 1"), 1)
         self.assertEqual(full.count("exit 1"), 2)
+        self.assertIn("same assumption", compact)
         for term in ("--all", "Support negatives", "Check the lower bound", "Restored test fixture"):
             self.assertIn(term, compact)
         value.write_text("2")
-        self.assertIn("fresh review", self.cli("check", *check))
+        passed = self.cli("check", *check)
+        self.assertIn("fresh review", passed)
+        self.assertNotIn("same assumption", passed)
 
     def test_retry_compares_inputs_when_check_creates_a_file(self):
         self.start()
@@ -174,7 +206,8 @@ class Flow(unittest.TestCase):
         self.cli("note", "Keep integers")
         for i in range(3):
             token = self.check()
-            self.cli("review", token, "fix", f"Problem {i}")
+            report = self.cli("review", token, "fix", f"Problem {i}")
+            self.assertEqual("same assumption" in report, i == 1)
             self.cli("review", token, "fix", "duplicate", ok=False)
         status = self.cli("status")
         for term in ("Blocked", "Keep integers", "Problem 2"):

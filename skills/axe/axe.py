@@ -30,6 +30,12 @@ def text(value):
     return value.strip()
 
 
+def brief(value):
+    require(isinstance(value, str) and value.isprintable() and len(value) <= 240,
+            "Use one line of at most 240 characters.")
+    return text(value)
+
+
 def fingerprint():
     """Include untracked inputs, even outside Git. Never follow directory links."""
     digest = hashlib.sha256()
@@ -90,6 +96,11 @@ def save(state, previous):
             prior = path.read_bytes()
             require(prior.startswith((header.encode(), header.replace("\n", "\r\n").encode())), "File belongs to the project.")
         lines = [header]
+        decisions = [item["history"][-2]["decision"] for item in state["work"]
+                     if item["stage"] == "done" and "decision" in item["history"][-2]]
+        if decisions:
+            lines.append("\n## Decisions\n\n")
+            lines.extend(f"    {decision}\n" for decision in decisions)
         for section, done in (("Verified", True), ("Pending", False)):
             lines.append(f"\n## {section}\n\n")
             for item in state["work"]:
@@ -124,6 +135,8 @@ def records(state):
             "Invalid project records.")
     for note in state["decisions"]:
         text(note)
+    if "verify" in state:
+        brief(state["verify"])
     if state["scope"] is not None:
         require(len(text(state["scope"])) == 64, "Invalid scope.")
     work = state["work"]
@@ -152,6 +165,10 @@ def records(state):
             pending = True
         for event in item["history"]:
             text(event["note"])
+            for key in ("verify", "decision"):
+                if key in event:
+                    require(event["result"] == "accept", "Only accepted reviews can include guidance or decisions.")
+                    brief(event[key])
             if "retry" in event:
                 text(event["retry"])
             require(event["result"] in ("pass", "fail", "fix", "accept", "release", "approved"),
@@ -215,6 +232,8 @@ def describe(state, current, scope, full=False):
     elif needs_task(state["work"], current):
         print("Next: add a task.")
     else:
+        if sum(e["result"] in ("fail", "fix") for e in current["history"]) >= 2:
+            print("If two failed fixes share the same assumption, test it before another edit.")
         print("Next: implement or repair as needed, then run check.")
 
 
@@ -251,6 +270,8 @@ def run(args):
     scope = hashlib.sha256(content).hexdigest()
     status = 0
     if cmd == "status":
+        if "verify" in state:
+            print("Project check:", state["verify"])
         if args.all:
             for i, item in enumerate(work, 1):
                 print(f"{i}. {item['kind']} [{item['stage']}] {task_line(item)} — {item['criterion']}")
@@ -319,6 +340,10 @@ def run(args):
                 if cmd == "review":
                     require(args.ticket == current["ticket"], "Expired or incorrect review ticket.")
                     history.append(dict(result=args.verdict, note=text(args.reason), ticket=args.ticket))
+                    for key in ("verify", "decision"):
+                        value = getattr(args, key)
+                        if value is not None:
+                            history[-1][key] = brief(value)
                     if args.verdict == "fix":
                         last = max((i for i,e in enumerate(history) if e["result"] == "release"), default=-1)
                         rounds = sum(e["result"] == "fix" for e in history[last+1:])
@@ -329,6 +354,8 @@ def run(args):
                     human = cmd == "approve"
                     gate = "task" if current["kind"] == "task" else "phase"
                     if human or state["mode"] != gate:
+                        if "verify" in history[-1]:
+                            state["verify"] = history[-1]["verify"]
                         history.append(dict(result="approved", note="Human approval" if human else "Automatic"))
                         current["stage"] = "done"
     next_item = records(state)
@@ -367,6 +394,8 @@ def main():
     review.add_argument("ticket")
     review.add_argument("verdict", choices=("accept", "fix"))
     review.add_argument("reason")
+    review.add_argument("--verify", help="Reusable project check and expected result")
+    review.add_argument("--decision", help="Important choice, reason and evidence for TASKS.md")
     for name in ("note", "unblock"):
         sub.add_parser(name).add_argument("reason")
     try:

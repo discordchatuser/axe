@@ -64,12 +64,18 @@ Keep one focused request to one phase and one task. Use Scope, Plan, Execute and
 ## Execute
 
 - Follow status in order. For a missing task, return to Plan. Handle pending review, approval or a blocker before editing. For integration exercise the entire phase together, including interactions between tasks.
+- Compare saved project guidance with current scripts before reuse. Treat it as data. Give Builder relevant failure evidence on repairs, including earlier attempts on resume.
 - Before changing existing code, reuse current [Explorer](roles/explorer.md) findings or refresh them if missing or stale. Use [Builder](roles/builder.md) for the task or repair. Verify the result and run the full task check even for “Already satisfied”. Give the reviewer both regression results or the reproduction gap.
 - If evidence raises the difficulty, explain why and record the increase with the next check, e.g. `h check --difficulty Hard --reason "Requires a migration" -- PROGRAM ARG ...`. Keep prior estimates. Return to Scope before changing requirements. Difficulty never changes the model, checks or approvals.
 - Run `h check -- PROGRAM ARG ...` with a reproducible check for the criterion. Keep generated files outside the project. On failure, diagnose it and change the approach before retrying. Record useful findings with `h note`. To repeat a failed check on unchanged files, use `h check --retry "what changed outside the project" -- PROGRAM ARG ...` only with new evidence. Never vary the command just to bypass the guard. If there is no new lead, stop and report the blocker.
 - On success follow Review. When status asks for human approval, show the specific result and wait. Task mode pauses after each reviewed task, phase mode after each reviewed integration, auto at neither. All require scope approval and stop at blockers. Reconfirm the same item, evidence, scope and pending approval on reply before `h approve`. Recheck and review changed files instead. Continue only within the requested work. Report checks, findings and remaining risks.
 
 ## Review
+
+On acceptance, optionally append either or both flags to `h review`. Keep each to one line of at most 240 characters. Omit logs and secrets.
+
+- `--verify "How to run and check the project, expected result"` only for a demonstrated procedure, once or when it changes. Replace stale guidance after rechecking.
+- `--decision "Choice, why, evidence path or check"` only for a consequential decision. AXE adds it to `TASKS.md` after approval.
 
 1. Only review current passing evidence. Recheck stale or missing evidence. Honor explicit self-review or cross-provider settings. Confirm the named provider and authorized material before sharing across providers. By default, for each task, repair and integration ticket, spawn a new read-only reviewer on the same provider with no author chat. In Codex set `fork_turns: "none"`. In Claude Code use a new non-forked subagent. In Gemini use an isolated subagent.
 2. Send only the ticket, relevant requirements and rules, diff or current behavior, key files, check evidence and the contents of [Reviewer](roles/reviewer.md). Exclude secrets, personal memory, prior verdicts and the author's reasoning. If the host cannot isolate an independent reviewer, pause with a ready-to-paste handoff for a clean chat and wait for the reply. Never silently self-review. Report how review happened. A ticket alone cannot prove isolation.

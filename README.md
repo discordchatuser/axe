@@ -104,7 +104,11 @@ For a bug fix, the agent runs the same regression test on the broken and correct
 
 Three requests for fixes on one item pause work for your decision. Set a different limit at setup, for example “Pause after two failed reviews.” Repairs require fresh checks and review.
 
+If two fixes rely on the same assumption and both fail, the Builder tests that assumption before another edit. For example, if changing a timeout twice leaves the same failure, check whether the request reaches the server.
+
 ## Local records
+
+After approval, AXE can remember one short project check for the next session. The coordinator verifies it against current scripts before reuse and replaces it when the procedure changes. Important decisions appear in `.axe/TASKS.md` with a reason and evidence, for example “Keep integer cents to avoid rounding drift. See test_totals.py:18.” Each entry is limited to 240 characters. Keep secrets and raw logs out of both.
 
 Open the same project in a fresh chat and ask for progress. Routine updates show the last verified task, latest decision, current check, open findings and next step. Ask for the full plan and history to see earlier decisions and attempts. The coordinator checks earlier constraints on resume. Read `.axe/TASKS.md` for verified and pending tasks. AXE refreshes it after saving `state.json`, which remains the source of truth.
 
@@ -113,6 +117,8 @@ Keep `.axe/PRD.md` and `.axe/state.json` together. AXE continues older projects 
 Each check fingerprints project files, including untracked files. It skips `.git`, `.axe`, `.venv`, `node_modules`, `__pycache__`, `.pytest_cache` and `.DS_Store`. Links are hashed by target name only. Large trees may be slow. Keep generated output outside the project. Completed phases remain historical records.
 
 ## Where AXE comes from
+
+Three practices come from Cursor’s pstack. [Attack the Premise](https://github.com/cursor/plugins/blob/main/pstack/skills/principle-attack-the-premise/SKILL.md) informs retries, [Create a Verification Skill](https://github.com/cursor/plugins/blob/main/pstack/skills/create-verification-skill/SKILL.md) informs reusable project checks and [Show Me Your Work](https://github.com/cursor/plugins/blob/main/pstack/skills/show-me-your-work/SKILL.md) informs the decision history.
 
 [Get Shit Done](https://github.com/gsd-build/get-shit-done) inspired the path from a brief to phases and tasks. [Ponytail](https://github.com/dietrichgebert/ponytail) inspired the smallest complete change. [The Grug Brained Developer](https://grugbrain.dev/) and [Joshua David Thomas’s review skill](https://github.com/joshuadavidthomas/agent-skills/blob/main/grug-brained-dev/SKILL.md) inspired the question “What can we safely remove?” AXE adapts the short instructions and consistent vocabulary of [ASD-STE100 Simplified Technical English](https://www.asd-ste100.org/about.html).
 
