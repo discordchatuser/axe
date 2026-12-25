@@ -88,7 +88,15 @@ If the project already has a trusted local [CodeGraph connection](https://github
 
 Reply in plain language. At the start, say “Ask after every task,” “Ask after each phase” (default), or “Continue automatically.” Every mode requires scope approval and stops at blockers. A change of scope needs a new approval before archiving prior work and replanning.
 
-One agent coordinates the work. By default, it asks the same provider to start a new read-only reviewer without the author’s chat. The reviewer checks the requirements, code and evidence, then identifies anything safe to remove. Even an unchanged task needs a check and review. Integration gets its own check and a new reviewer.
+One coordinator tracks approvals, checks and verdicts. It loads instructions as needed and handles exploration and building in the current chat by default. A delegated agent gets its own role and only the relevant task details.
+
+| Role | Handoff |
+| --- | --- |
+| [Explorer](skills/axe/roles/explorer.md) | Reads the relevant code and returns locations, affected callers, candidate tests and unknowns. |
+| [Builder](skills/axe/roles/builder.md) | Works on the approved task and reports changed files, checks and observed results to the coordinator. |
+| [Reviewer](skills/axe/roles/reviewer.md) | Independently inspects the evidence and code, identifies safe simplifications and returns the ticket with `accept` or `fix`. |
+
+By default, the same provider starts a fresh read-only reviewer without the author’s chat for each task and repair. Even an unchanged task needs a check and review. Integration gets its own check and a new reviewer.
 
 The coordinator reports how the review happened. If the host cannot isolate a reviewer, paste the handoff into a clean chat and bring back the reply. You can explicitly choose self-review at setup or authorize sharing specific material with a named provider. The tracker checks whether a verdict is current. Only the host controls what the reviewer inherits.
 

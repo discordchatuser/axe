@@ -76,6 +76,22 @@ class Guide(unittest.TestCase):
             if skill != "axe":
                 self.assertIn("../axe/SKILL.md", manifest)
 
+    def test_role_handoffs(self):
+        core = self.skills / "axe"
+        workflow = (core / "SKILL.md").read_text()
+        for section, role in (("Plan", "explorer"), ("Execute", "builder"), ("Review", "reviewer")):
+            step = workflow.split(f"## {section}\n", 1)[1].split("\n## ", 1)[0]
+            self.assertIn(f"(roles/{role}.md)", step)
+            instructions = (core / "roles" / f"{role}.md").read_text()
+            self.assertNotIn("h review", instructions)
+            self.assertNotIn("h approve", instructions)
+            self.assertNotIn("SKILL.md", instructions)
+        explorer = (core / "roles/explorer.md").read_text()
+        self.assertIn("(../code_map.py)", explorer)
+        self.assertTrue((core / "code_map.py").is_file())
+        entry = (self.skills / "axe-review/SKILL.md").read_text()
+        self.assertIn("(../axe/roles/reviewer.md)", entry)
+
     @unittest.skipUnless(shutil.which("node"), "Node.js is needed for the interactive guide test")
     def test_workflow_counter(self):
         subprocess.run(["node", ROOT / "tests/counter.cjs", SITE / "guide.js"], check=True)
