@@ -76,6 +76,22 @@ class Guide(unittest.TestCase):
             if skill != "axe":
                 self.assertIn("../axe/SKILL.md", manifest)
 
+    def test_role_handoffs(self):
+        core = self.skills / "axe"
+        workflow = (core / "SKILL.md").read_text()
+        for section, role in (("Plan", "explorer"), ("Execute", "builder"), ("Review", "reviewer")):
+            step = workflow.split(f"## {section}\n", 1)[1].split("\n## ", 1)[0]
+            self.assertIn(f"(roles/{role}.md)", step)
+            instructions = (core / "roles" / f"{role}.md").read_text()
+            self.assertNotIn("h review", instructions)
+            self.assertNotIn("h approve", instructions)
+            self.assertNotIn("SKILL.md", instructions)
+        explorer = (core / "roles/explorer.md").read_text()
+        self.assertIn("(../code_map.py)", explorer)
+        self.assertTrue((core / "code_map.py").is_file())
+        entry = (self.skills / "axe-review/SKILL.md").read_text()
+        self.assertIn("(../axe/roles/reviewer.md)", entry)
+
     @unittest.skipUnless(shutil.which("node"), "Node.js is needed for the interactive guide test")
     def test_workflow_counter(self):
         subprocess.run(["node", ROOT / "tests/counter.cjs", SITE / "guide.js"], check=True)
@@ -114,15 +130,22 @@ class Guide(unittest.TestCase):
 
         named = 'assert greet("Ada") == "Hello, Ada!"'
         first = check(named)
-        self.assertIn("fix Empty input", run("review", first, "fix", "Empty input lacks a fallback"))
+        self.assertIn("fix Empty input", run("review", first, "fix", "Empty input lacks a fallback",
+                                             "--via", "fresh"))
         code.write_text("""def greet(name): return f"Hello, {name or 'friend'}!"\n""")
         repaired = check(named + '; assert greet("") == "Hello, friend!"')
         self.assertNotEqual(first, repaired)
-        self.assertIn("Integration", run("review", repaired, "accept", "Both greetings match"))
+        self.assertIn("Integration", run("review", repaired, "accept", "Both greetings match",
+                                         "--via", "fresh",
+                                         "--evidence", "Greet Ada", "Hello, Ada!", "Named assertion",
+                                         "--evidence", "Greet a friend for empty input", "Hello, friend!", "Fallback assertion"))
         combined = check('assert list(map(greet, ["Ada", ""])) == ["Hello, Ada!", "Hello, friend!"]')
-        self.assertIn("human approval", run("review", combined, "accept", "Both outputs together"))
-        run("approve")
+        self.assertIn("human approval", run("review", combined, "accept", "Both outputs together",
+                                            "--via", "fresh", "--evidence", "Both in order",
+                                            "Hello, Ada! then Hello, friend!", "List assertion"))
+        run("approve", "--ticket", combined)
         self.assertIn("All phases passed integration review.", run("status"))
+        self.assertIn("Fallback assertion", run("status", "--all"))
         state = json.loads((self.project / ".axe/state.json").read_text())
         self.assertEqual([e["result"] for e in state["work"][0]["history"]],
                          ["pass", "fix", "pass", "accept", "approved"])
