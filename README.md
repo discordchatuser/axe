@@ -76,6 +76,14 @@ If the first version prints “Hello, !”, the reviewer should flag it. The age
 
 Each task gets a short reason for its difficulty. **Easy** covers one area, **Medium** several areas in one system and **Hard** multiple systems. Access control, secrets, payments, possible data loss, migrations, production infrastructure and unclear impact always count as **Hard**. If new evidence raises the estimate, AXE keeps the original and explains the increase. The model and review steps stay the same.
 
+## How agents find code
+
+During planning and before edits, the coordinator follows the relevant code to its callers and tests. Ask “Before changing this, show me what depends on it and which tests cover it.” No extra command or installation is needed.
+
+The bundled [code map](skills/axe/code_map.py) reads local Python and relative JavaScript and TypeScript imports. It shows direct dependencies and traces importers back toward tests. For example, `tests/test_app.py:4 -> app.py` means line 4 imports the app. The map reads the working tree on demand, runs no project code and saves no index. It shows up to 40 links and skips hidden folders, common dependency and build folders, and files over 1 MB.
+
+If the project already has a trusted local [CodeGraph connection](https://github.com/colbymchenry/codegraph/blob/main/site/src/content/docs/reference/mcp-server.md), the agent can query symbols directly. The agent checks references in source and uses language tools or search for aliases, dynamic calls and other languages. The reviewer traces callers independently. See the shared [agent instructions](skills/axe/SKILL.md).
+
 ## Decisions and review
 
 Reply in plain language. At the start, say “Ask after every task,” “Ask after each phase” (default), or “Continue automatically.” Every mode requires scope approval and stops at blockers. A change of scope needs a new approval before archiving prior work and replanning.
