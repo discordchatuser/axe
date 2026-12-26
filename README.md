@@ -6,7 +6,7 @@ Plan, build, test and review changes in your coding agent’s chat. AXE saves th
 
 The idea behind AXE is to cut unnecessary work and prove the rest. If the project already meets every requirement, a verified result with no edits counts as success.
 
-[![AXE interactive guide with the 3D mascot](AXE-preview.png)](https://harness-field-guide-vk.greensporevall46687.chatgpt.site/)
+[![AXE interactive guide with the 3D mascot](AXE-preview.png)](https://axe-guide.pages.dev/)
 
 ## Install once
 
@@ -49,7 +49,7 @@ Start a new Gemini session and ask “Use the axe-new skill” followed by your 
 
 ## Start in chat
 
-Try the [live tutorial](https://harness-field-guide-vk.greensporevall46687.chatgpt.site/#tutorial) or open [AXE.html](AXE.html) offline. The examples below use Codex names. In Claude Code, replace `$axe:` with `/axe:`. In Gemini, ask for the skill by name. Use one coordinator at a time.
+Try the [live tutorial](https://axe-guide.pages.dev/#tutorial) or open [AXE.html](AXE.html) offline. The examples below use Codex names. In Claude Code, replace `$axe:` with `/axe:`. In Gemini, ask for the skill by name. Use one coordinator at a time.
 
 ## Try a small project
 
