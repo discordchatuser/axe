@@ -31,8 +31,58 @@ class Flow(unittest.TestCase):
         self.cli("phase", "Count", "Full suite")
         self.cli("task", "Add", "1+1=2", *estimate)
 
-    def check(self, assertion="assert 1+1==2"):
+    def ticket(self, assertion="assert 1+1==2"):
         return self.cli("check", "--", sys.executable, "-c", assertion).split("Ticket ")[1].split()[0]
+
+    def check(self, assertion="assert 1+1==2"):
+        ticket = self.ticket(assertion)
+        expected = assertion.removeprefix("assert ")
+        (self.root / ".axe/proof" / ticket / "run.txt").write_text(expected + " is true")
+        self.cli("test", ticket, "--evidence", expected, "True", "run.txt")
+        return ticket
+
+    def test_runtime_proof_required_through_approval(self):
+        self.start("--mode", "task")
+        ticket = self.ticket()
+        folder = self.root / ".axe/proof" / ticket
+        proof = folder / "api.json"
+        before = self.state.read_bytes()
+        self.accept(ticket, "Missing Tester", ok=False)
+        proof.touch()
+        (folder / "link").symlink_to(proof)
+        long_name = "x" * 230
+        (folder / long_name).write_text("data")
+        for name in ("missing", "../state.json", str(proof), "api.json", "link", long_name):
+            self.cli("test", ticket, "--evidence", "GET", "2", name, ok=False)
+        self.assertEqual(before, self.state.read_bytes())
+        proof.write_text('{"count":2}')
+        self.cli("test", ticket, "--evidence", "GET", "2", "link", ok=False)
+        self.cli("test", ticket, "--evidence", "GET", "2", proof.name)
+        self.assertIn("api.json", self.cli("status"))
+        proof.write_text('{"count":3}')
+        self.assertIn("changed proof", self.cli("status"))
+        self.accept(ticket, "Changed", ok=False)
+        proof.write_text('{"count":2}')
+        self.accept(ticket, "Verified")
+        proof.unlink()
+        self.assertIn("missing or changed proof", self.cli("status"))
+        self.cli("approve", "--ticket", ticket, ok=False)
+        fresh = self.check()
+        self.accept(fresh, "Rechecked")
+        self.cli("approve", "--ticket", fresh)
+        integration = self.ticket()
+        self.accept(integration, "Old proof", ok=False)
+        self.cli("test", integration, "--evidence", "GET", "2", f"../{fresh}/run.txt", ok=False)
+
+    def test_tester_and_reviewer_share_retry_limit(self):
+        self.start("--limit", "2")
+        first = self.ticket()
+        self.cli("test", first, "--fail", "Reload lost the save")
+        self.accept(first, "Failed", ok=False)
+        fresh = self.check()
+        self.cli("test", first, "--fail", "Expired", ok=False)
+        self.assertIn("Blocked", self.cli("review", fresh, "fix", "Wrong route", "--via", "fresh"))
+        self.assertIn("Reload lost the save", self.cli("status"))
 
     def accept(self, ticket, reason, *options, via="fresh", ok=True):
         return self.cli("review", ticket, "accept", reason, "--via", via,
@@ -129,7 +179,7 @@ class Flow(unittest.TestCase):
         ticket = self.check()
         before = self.state.read_bytes()
         self.cli("review", ticket, "accept", "OK", "--evidence", "Sum", "2", "Test", ok=False)
-        for args in ((), ("--evidence", "1+1=2", "  ", "unit test"),
+        for args in (("--evidence", "1+1=2", "  ", "unit test"),
                      ("--evidence", "1+1=2", "Sum was 2", "x" * 241)):
             self.cli("review", ticket, "accept", "OK", "--via", "fresh", *args, ok=False)
         self.accept(ticket, "OK", via="self", ok=False)
@@ -167,9 +217,12 @@ class Flow(unittest.TestCase):
                 run("status")
                 self.assertEqual(scan.call_count, 3)
                 ticket = json.loads(self.state.read_bytes())["work"][index]["ticket"]
+                (Path(".axe/proof") / ticket / "run.txt").write_text("2")
+                run("test", ticket, "--evidence", "Sum", "2", "run.txt")
+                self.assertEqual(scan.call_count, 4)
                 run("review", ticket, "accept", "OK", "--via", "fresh",
                     "--evidence", "1+1=2", "Sum was 2", "Addition assertion")
-                self.assertEqual(scan.call_count, 4)
+                self.assertEqual(scan.call_count, 5)
                 scan.reset_mock()
 
     def test_unsupported_python_reports_version_before_reading_records(self):
@@ -328,7 +381,7 @@ class Flow(unittest.TestCase):
             self.assertIn(term, compact)
         value.write_text("2")
         passed = self.cli("check", *check)
-        self.assertIn("fresh review", passed)
+        self.assertIn("run Tester", passed)
         self.assertNotIn("same assumption", passed)
 
     def test_retry_compares_inputs_when_check_creates_a_file(self):
@@ -341,7 +394,7 @@ class Flow(unittest.TestCase):
         self.assertIn("--retry", self.cli(*check, ok=False))
         self.assertFalse(result.exists())
         result.write_text("ok")
-        self.assertIn("fresh review", self.cli(*check))
+        self.assertIn("run Tester", self.cli(*check))
 
     def test_already_satisfied_still_needs_both_reviews(self):
         self.start("--mode", "auto")

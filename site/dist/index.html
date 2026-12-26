@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AXE · One workflow for your coding agents</title>
-<meta name="description" content="Plan, build and review code in agent chat with AXE. Explore the workflow in 3D, then install the plugin and try six chat messages in your own project.">
+<meta name="description" content="Plan, build, test and review code in agent chat with AXE. Explore the workflow in 3D, then install the plugin and try six chat messages in your own project.">
 <link rel="icon" href="axe-logo.svg">
 <link rel="stylesheet" href="style.css">
 <script defer src="mascot.js"></script>
@@ -15,13 +15,13 @@
 <div class="sky" id="home">
 <header>
 <a class="brand" href="#home"><img src="axe-logo.svg" width="54" height="38" alt="">AXE</a>
-<nav aria-label="Guide"><a href="#workflow">Workflow</a><a href="#tutorial">Tutorial</a><a href="#principles">Principles</a></nav>
+<nav aria-label="Guide"><a href="#workflow">Workflow</a><a href="#loop">Decision loop</a><a href="#tutorial">Tutorial</a><a href="#principles">Principles</a></nav>
 <a class="button dark small" href="#install">Install AXE</a>
 </header>
 <main>
 <div class="intro">
 <h1>Less code. <em>More done.</em></h1>
-<p>Plan, build, and review code right in your agent’s chat.<br>Switch between Codex, Claude, and Gemini without losing your place.</p>
+<p>Plan, build, test, and review code right in your agent’s chat.<br>Switch between Codex, Claude, and Gemini without losing your place.</p>
 <div class="actions"><button id="play" class="button dark"><span class="playicon"></span>Play walkthrough</button><a class="button light" href="#tutorial">Try the tutorial</a></div>
 </div>
 <section id="workflow" aria-label="Interactive workflow">
@@ -41,10 +41,19 @@
 </section>
 </main>
 </div>
+<section id="loop" class="content" aria-labelledby="loop-title">
+<div>
+<div class="eyebrow">The decision loop</div>
+<h2 id="loop-title">How AXE picks <em>the next step.</em></h2>
+<p class="lede">AXE compares what works with what you asked for. If the fix is clear, it favors a small change that’s easy to test and undo.</p>
+<p>Say you rename a project, but the old name returns on reload. AXE checks what the server saved. If the new name is there, AXE can focus on how the page loads it.</p>
+</div>
+<img src="axe-loop.svg" width="560" height="574" alt="If the goal is unmet, make a small edit or test an assumption. Assess what changed and compare again. Once the goal is met, run checks, test and review.">
+</section>
 <section id="install" class="content">
 <div class="eyebrow">One-time setup</div>
 <h2>Install <em>AXE.</em></h2>
-<p class="lede">Choose your agent to install all seven skills. You need Python 3.11+ and Git access to the private <a href="https://github.com/discordchatuser/axe">discordchatuser/axe</a> repository.</p>
+<p class="lede">Choose your agent to install all seven skills from <a href="https://github.com/discordchatuser/axe">GitHub</a>. You need Git, Python 3.11+ and project file access.</p>
 <div id="agents" role="group" aria-label="Coding agent">
 <button id="codex" aria-pressed="true">Codex</button>
 <button id="claude" aria-pressed="false">Claude Code</button>

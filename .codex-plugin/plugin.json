@@ -1,7 +1,7 @@
 {
   "name": "axe",
-  "version": "0.4.1",
-  "description": "Plan, build and review code in chat. Resume from local project records.",
+  "version": "0.5.0",
+  "description": "Plan, build, test and review code in chat. Resume from local project records.",
   "author": { "name": "discordchatuser" },
   "repository": "https://github.com/discordchatuser/axe",
   "skills": "./skills/",

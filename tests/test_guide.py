@@ -46,6 +46,10 @@ class Guide(unittest.TestCase):
         self.assertIn('href="#install"', guide)
         mark = base64.b64encode((SITE / "axe-logo.svg").read_bytes()).decode()
         self.assertEqual(guide.count("data:image/svg+xml;base64," + mark), 2)
+        loop = base64.b64encode((SITE / "axe-loop.svg").read_bytes()).decode()
+        self.assertIn('src="axe-loop.svg"', (SITE / "index.html").read_text())
+        self.assertIn("](site/dist/axe-loop.svg)", (ROOT / "README.md").read_text())
+        self.assertIn('src="data:image/svg+xml;base64,' + loop + '"', guide)
         self.assertIn("axeMascot.draw(", guide)
         for name in ("style.css", "mascot.js", "world.js", "guide.js"):
             self.assertIn((SITE / name).read_text(), guide)
@@ -79,7 +83,8 @@ class Guide(unittest.TestCase):
     def test_role_handoffs(self):
         core = self.skills / "axe"
         workflow = (core / "SKILL.md").read_text()
-        for section, role in (("Plan", "explorer"), ("Execute", "builder"), ("Review", "reviewer")):
+        for section, role in (("Plan", "explorer"), ("Execute", "builder"),
+                              ("Test", "tester"), ("Review", "reviewer")):
             step = workflow.split(f"## {section}\n", 1)[1].split("\n## ", 1)[0]
             self.assertIn(f"(roles/{role}.md)", step)
             instructions = (core / "roles" / f"{role}.md").read_text()
@@ -119,33 +124,48 @@ class Guide(unittest.TestCase):
         run("init", "--idea", "Greet Ada or use friend for an empty name")
         run("approve")
         run("phase", "Greet everyone", "Both greetings work together")
-        run("task", "Write greet", "Greet Ada")
+        run("task", "Write greet", "Greet Ada and use friend for an empty name")
         code = self.project / "hello.py"
         code.write_text('def greet(name): return f"Hello, {name}!"\n')
 
-        def check(assertion):
+        def check_and_test(assertion):
             result = run("check", "--", sys.executable, "-B", "-c",
                          "from hello import greet; " + assertion)
-            return result.split("Ticket ")[1].split()[0]
+            ticket = result.split("Ticket ")[1].split()[0]
+            proof = Path(".axe/proof") / ticket / "greetings.txt"
+            output = subprocess.check_output(
+                [sys.executable, "-B", "-c", 'from hello import greet; print(greet("Ada")); print(greet(""))'],
+                cwd=self.project, text=True)
+            (self.project / proof).write_text(output)
+            named, empty = output.splitlines()
+            self.assertEqual(named, "Hello, Ada!")
+            if empty != "Hello, friend!":
+                self.assertEqual(empty, "Hello, !")
+                report = run("test", ticket, "--fail", f"Empty input returned {empty} See {proof}")
+                self.assertIn("Empty input returned Hello, !", report)
+            else:
+                run("test", ticket, "--evidence", "Greet Ada", named, proof.name,
+                    "--evidence", "Greet a friend for empty input", empty, proof.name)
+            return ticket
 
-        named = 'assert greet("Ada") == "Hello, Ada!"'
-        first = check(named)
-        self.assertIn("fix Empty input", run("review", first, "fix", "Empty input lacks a fallback",
-                                             "--via", "fresh"))
+        named_check = 'assert greet("Ada") == "Hello, Ada!"'
+        first = check_and_test(named_check)
         code.write_text("""def greet(name): return f"Hello, {name or 'friend'}!"\n""")
-        repaired = check(named + '; assert greet("") == "Hello, friend!"')
+        repaired = check_and_test(named_check + '; assert greet("") == "Hello, friend!"')
         self.assertNotEqual(first, repaired)
         self.assertIn("Integration", run("review", repaired, "accept", "Both greetings match",
-                                         "--via", "fresh",
-                                         "--evidence", "Greet Ada", "Hello, Ada!", "Named assertion",
-                                         "--evidence", "Greet a friend for empty input", "Hello, friend!", "Fallback assertion"))
-        combined = check('assert list(map(greet, ["Ada", ""])) == ["Hello, Ada!", "Hello, friend!"]')
+                                         "--via", "fresh"))
+        combined = check_and_test('assert list(map(greet, ["Ada", ""])) == ["Hello, Ada!", "Hello, friend!"]')
         self.assertIn("human approval", run("review", combined, "accept", "Both outputs together",
                                             "--via", "fresh", "--evidence", "Both in order",
                                             "Hello, Ada! then Hello, friend!", "List assertion"))
         run("approve", "--ticket", combined)
         self.assertIn("All phases passed integration review.", run("status"))
-        self.assertIn("Fallback assertion", run("status", "--all"))
+        full = run("status", "--all")
+        self.assertIn("Hello, !", (self.project / ".axe/proof" / first / "greetings.txt").read_text())
+        for ticket in (repaired, combined):
+            self.assertIn(str(Path(".axe/proof") / ticket / "greetings.txt"), full)
+        self.assertIn("List assertion", full)
         state = json.loads((self.project / ".axe/state.json").read_text())
         self.assertEqual([e["result"] for e in state["work"][0]["history"]],
                          ["pass", "fix", "pass", "accept", "approved"])

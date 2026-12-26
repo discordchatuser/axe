@@ -4,10 +4,10 @@ const motionPref = matchMedia('(prefers-reduced-motion: reduce)')
 const small = matchMedia('(max-width: 700px)')
 const steps = [
   ['Brief','Agree on the outcome','Tell your agent “$axe:axe-new Build a greeting.” Explain what should happen for an empty name. Your agent shows you the scope for approval.'],
-  ['Plan','Make the work checkable','After you agree on the scope, ask $axe:axe-plan for a plan. The agent proposes a greeting function, a test for Ada and a check for both inputs together.'],
-  ['Build','Build the smallest change','Send “$axe:axe-build 1”. The agent writes the greeting and checks that Ada gets “Hello, Ada!”. The passing check opens a review.'],
-  ['Review','Catch a missing case','The reviewer gets “Hello, !” for an empty name. The agent fixes the fallback and tests both cases. The reviewer then confirms “Hello, Ada!” and “Hello, friend!”.'],
-  ['Finish','Verify the whole phase','The agent checks both greetings together and requests a separate integration review. After you approve, open a new chat and send $axe:axe-status to see what passed.']
+  ['Plan','Make the work checkable','After you agree on the scope, ask $axe:axe-plan for a plan. It should say how to call the greeting and what to expect for Ada and an empty name.'],
+  ['Build','Try both inputs','Send “$axe:axe-build 1”. The Builder writes the greeting. After the checks pass, a fresh Tester calls the function and records both results.'],
+  ['Review','Catch a missing case','If the Tester gets “Hello, !”, the Builder fixes the fallback. A new Tester records “Hello, Ada!” and “Hello, friend!” for the Reviewer to check.'],
+  ['Finish','Verify the whole phase','Integration gets its own checks, Tester evidence and review. After you approve, open a new chat and send $axe:axe-status to see what passed.']
 ]
 let step=0, playing=false, moving=!motionPref.matches, timer
 let pick, down
@@ -105,10 +105,10 @@ const lessons=[
 'The agent shows you the scope, both expected greetings and the review settings. Ask for changes if anything is missing.'],
   ['Plan','If the scope looks right, approve it and ask for a plan in the same reply.',
 `$axe:axe-plan I approve this scope. Plan one phase with a task for the greeting and an integration check for both examples.`,
-'Expect one Easy task, since only the greeting function changes. Check Ada first, then both greetings together.'],
-  ['Build and review','Start the first phase. If your agent gives you a review message, paste it into a fresh chat on the same provider and bring the reply back.',
-`$axe:axe-build 1. Build and test the greeting. Have the reviewer check the empty name too. Fix any findings and show me the integration result.`,
-'If the first version returns “Hello, !”, the agent fixes the fallback, reruns the checks and requests another review. A correct first version goes straight to integration.'],
+'Expect one Easy task that covers both calls and a separate integration check.'],
+  ['Build and review','Start the first phase. If the agent gives you a Tester or Reviewer handoff, paste it into a fresh chat on the same provider and bring the reply back.',
+`$axe:axe-build 1. Build the greeting. Show me what the Tester gets for both names. Fix any findings and show me the integration result.`,
+'The Tester saves both results for review. On a web app you would see screenshots of the interaction. On an API you would see sanitized requests and responses.'],
   ['Approve','Check for both expected greetings and a separate integration review. Only approve once the agent asks and you agree with the result.',
 `I approve phase 1.`,
 'The agent confirms that the phase passed. The project keeps the decisions, checks and review history.'],

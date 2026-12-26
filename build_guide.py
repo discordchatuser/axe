@@ -6,8 +6,9 @@ site = Path(__file__).resolve().parent / "site" / "dist"
 root = site.parents[1]
 
 html = (site / "index.html").read_text()
-mark = base64.b64encode((site / "axe-logo.svg").read_bytes()).decode()
-html = html.replace('"axe-logo.svg"', f'"data:image/svg+xml;base64,{mark}"')
+for name in ("axe-logo.svg", "axe-loop.svg"):
+    image = base64.b64encode((site / name).read_bytes()).decode()
+    html = html.replace(f'"{name}"', f'"data:image/svg+xml;base64,{image}"')
 css = (site / "style.css").read_text()
 html = html.replace('<link rel="stylesheet" href="style.css">', f"<style>{css}</style>")
 scripts = []

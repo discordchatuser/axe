@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="574" viewBox="0 0 480 492" role="img" aria-labelledby="title desc">
+  <title id="title">How AXE chooses the next step</title>
+  <desc id="desc">Compare current behavior with the goal. If the fix is clear, make a small change. Otherwise test the assumption. Assess progress and compare again. Once the goal is met, run checks, test and review.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path fill="#163342" d="M0 0 10 5 0 10 2 5Z"/>
+    </marker>
+  </defs>
+  <rect width="480" height="492" rx="22" fill="#fffdf6"/>
+  <g fill="none" stroke="#163342" stroke-width="3" marker-end="url(#arrow)">
+    <path d="M240 74v46"/>
+    <path d="M132 149h-13q-19 0-19 19v54"/>
+    <path d="M348 149h13q19 0 19 19v54"/>
+    <path d="M138 296v11q0 17 17 17h170q17 0 17-17v-11" marker-end="none"/>
+    <path d="M240 324v22"/>
+    <path d="M369 373h69q21 0 21-21V68q0-21-21-21h-41"/>
+    <path d="M85 47H42q-21 0-21 21v362q0 21 21 21h19"/>
+  </g>
+  <g stroke="#163342" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="86" y="19" width="308" height="56" rx="28" fill="#fff"/>
+    <g transform="translate(119 47)">
+      <circle r="16" fill="#ff764f"/>
+      <circle r="10" fill="#fffdf6"/>
+      <circle r="3" fill="#ff512b"/>
+      <path d="M0 0 18-18m-7 1v6h6" fill="none"/>
+    </g>
+    <rect x="132" y="122" width="216" height="54" rx="27" fill="#ffe39b"/>
+    <rect x="45" y="225" width="186" height="71" rx="15" fill="#aff0d5"/>
+    <path d="m62 275 3-12 19-19q3-3 6 0l3 3q3 3 0 6l-19 19z" fill="#ffc448"/>
+    <path d="m62 275 3-12 9 9z" fill="#fffdf6"/>
+    <path d="m79 249 9 9" fill="none"/>
+    <rect x="249" y="225" width="186" height="71" rx="15" fill="#c7eaff"/>
+    <path d="m288 263 10 10" stroke-width="7"/>
+    <circle cx="279" cy="254" r="13" fill="#fffdf6"/>
+    <path d="M272 254q0-6 7-7" fill="none" stroke="#4bbefa"/>
+    <rect x="111" y="348" width="258" height="50" rx="25" fill="#e2d8ff"/>
+    <path d="M88 451h300" stroke-width="50"/>
+  </g>
+  <g text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="20" fill="#163342">
+    <text x="261" y="54">Does it meet the goal?</text>
+    <text x="240" y="156">Is the fix clear?</text>
+    <g font-size="18">
+      <text x="265" y="103">No</text>
+      <text x="129" y="205">Yes</text>
+      <text x="354" y="205">No</text>
+      <text x="51" y="103">Yes</text>
+      <text x="160" y="255">Make a</text>
+      <text x="160" y="277">small edit</text>
+      <text x="366" y="255">Test the</text>
+      <text x="366" y="277">assumption</text>
+    </g>
+    <text x="240" y="380">What changed?</text>
+    <g fill="#fffdf6">
+      <text x="123" y="458">Check</text>
+      <text x="232" y="458">Test</text>
+      <text x="348" y="458">Review</text>
+    </g>
+    <path d="M168 451h22m-7-7 7 7-7 7m87-7h22m-7-7 7 7-7 7" stroke="#94f5ca" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

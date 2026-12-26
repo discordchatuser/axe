@@ -103,6 +103,43 @@ def task_line(item, recap=False):
     return " ".join(line.splitlines())
 
 
+def proof_dir(ticket):
+    require(len(ticket) == 12 and all(c in "0123456789abcdef" for c in ticket), "Invalid proof ticket.")
+    folder = ROOT / "proof" / ticket
+    require(not folder.parent.is_symlink() and not folder.is_symlink(), "Refusing linked proof directory.")
+    return folder
+
+
+def validate_cases(rows):
+    require(isinstance(rows, list) and rows, "Expected at least one evidence row.")
+    for row in rows:
+        require(isinstance(row, list) and len(row) == 3, "Invalid evidence row.")
+        for value in row:
+            brief(value)
+
+
+def proof_digest(ticket, cases):
+    folder = proof_dir(ticket)
+    digest = hashlib.sha256()
+    for expected, observed, name in cases:
+        path = folder / name
+        brief(str(path))
+        require(path.name == name and not path.is_symlink() and path.is_file()
+                and path.stat().st_nlink == 1 and path.stat().st_size,
+                "Use a nonempty, unlinked proof file in the ticket directory.")
+        digest.update(json.dumps([expected, observed, name]).encode())
+        with path.open("rb") as src:
+            digest.update(hashlib.file_digest(src, "sha256").digest())
+    return digest.hexdigest()
+
+
+def proof_current(ticket, passed):
+    try:
+        return "tested" in passed and proof_digest(ticket, passed["tested"]) == passed["proof"]
+    except (OSError, ValueError):
+        return False
+
+
 def proof_lines(verdict):
     for expected, observed, source in verdict.get("evidence", []):
         yield f"Expected: {expected} | Observed: {observed} | Evidence: {source} | Review: {verdict['via']}"
@@ -201,19 +238,17 @@ def records(state):
             pending = True
         for event in item["history"]:
             text(event["note"])
+            if "tested" in event or "proof" in event:
+                require(event["result"] == "pass" and len(text(event["proof"])) == 64, "Invalid Tester evidence.")
+                validate_cases(event["tested"])
             if "via" in event:
                 require(event["result"] in ("fix", "accept") and
                         (event["via"] == state["reviewer"] or
                          event["via"] == "handoff" and state["reviewer"] != "self"),
                         "Review method does not match the project settings.")
             if "evidence" in event:
-                evidence = event["evidence"]
-                require(event["result"] == "accept" and "via" in event and
-                        isinstance(evidence, list) and evidence, "Only acceptance can include evidence.")
-                for row in evidence:
-                    require(isinstance(row, list) and len(row) == 3, "Invalid review evidence.")
-                    for value in row:
-                        brief(value)
+                require(event["result"] == "accept" and "via" in event, "Only acceptance can include evidence.")
+                validate_cases(event["evidence"])
             for key in ("verify", "decision"):
                 if key in event:
                     require(event["result"] == "accept", "Only accepted reviews can include guidance or decisions.")
@@ -269,15 +304,30 @@ def describe(state, current, scope, full=False, *, snapshot=None):
             print("Retry:", event["retry"])
         print(event["result"], event["note"])
     stage = current["stage"]
-    if stage in ("approve", "review") and current["snapshot"] != (snapshot or fingerprint()):
-        print("Next: files changed. Run check again.")
-    elif stage == "review":
+    if stage in ("approve", "review"):
+        if current["snapshot"] != (snapshot or fingerprint()):
+            print("Next: files changed. Run check again.")
+            return
+        passed = history[-2 if stage == "approve" else -1]
+        if snapshot is None and "tested" in passed and not proof_current(current["ticket"], passed):
+            print("Next: missing or changed proof. Recheck and test again.")
+            return
+    if stage == "review":
+        folder = proof_dir(current["ticket"])
+        if not folder.is_dir():
+            print("Next: missing proof directory. Run check again.")
+            return
+        if "tested" not in history[-1]:
+            print(f"Next: run Tester. Ticket {current['ticket']} Proof: {folder}")
+            return
+        for expected, observed, name in history[-1]["tested"]:
+            print(f"Tester: {expected} | Observed: {observed} | Evidence: {folder / name}")
         print(f"Next: {state['reviewer']} review. Ticket {current['ticket']}")
         print("Return accept with expected behavior, observed result and source per case, or fix with findings.")
     elif stage == "blocked":
         print("Blocked. A human must decide how to proceed. Record the decision with unblock.")
     elif stage == "approve":
-        if "evidence" not in history[-1]:
+        if "evidence" not in history[-1] or "tested" not in current["history"][-2]:
             print("Next: legacy review lacks evidence. Recheck and review again.")
             return
         for line in proof_lines(history[-1]):
@@ -404,30 +454,47 @@ def run(args):
                 if retry:
                     history[-1]["retry"] = retry
                 current.update(snapshot=snapshot, stage="check" if status else "review", ticket=secrets.token_hex(6))
+                if not status:
+                    proof_dir(current["ticket"]).mkdir(mode=0o700, parents=True)
             elif cmd == "unblock":
                 require(stage == "blocked", "No blocker to release.")
                 history.append(dict(result="release", note=text(args.reason)))
                 current["stage"] = "check"
             else:
-                require(stage == ("review" if cmd == "review" else "approve"), "Wrong step. Run status.")
+                require(stage == ("approve" if cmd == "approve" else "review"), "Wrong step. Run status.")
                 require(args.ticket == current["ticket"], "Expired or incorrect review ticket.")
                 snapshot = fingerprint()
                 require(current["snapshot"] == snapshot, "Files changed. Run check again.")
-                if cmd == "review":
-                    history.append(dict(result=args.verdict, note=text(args.reason), ticket=args.ticket, via=args.via))
+                passed = history[-2 if cmd == "approve" else -1]
+                if cmd == "test":
+                    require("tested" not in passed, "Tester already reported. Run check again.")
                     if args.evidence:
-                        history[-1]["evidence"] = args.evidence
+                        validate_cases(args.evidence)
+                        passed["proof"] = proof_digest(args.ticket, args.evidence)
+                        passed["tested"] = args.evidence
+                    else:
+                        history.append(dict(result="fix", note="Tester: " + brief(args.fail), ticket=args.ticket))
+                elif cmd == "review" and args.verdict == "fix":
+                    require("tested" in passed, "Run Tester before review.")
+                    require(not (args.evidence or args.verify or args.decision), "Only acceptance can add evidence or guidance.")
+                    history.append(dict(result="fix", note=text(args.reason), ticket=args.ticket, via=args.via))
+                else:
+                    require(proof_current(args.ticket, passed),
+                            "Missing or changed Tester evidence. Recheck and test again.")
+                if cmd == "review" and args.verdict == "accept":
+                    history.append(dict(result=args.verdict, note=text(args.reason), ticket=args.ticket, via=args.via))
+                    folder = proof_dir(args.ticket)
+                    history[-1]["evidence"] = [[e, o, str(folder / name)] for e, o, name in passed["tested"]]
+                    history[-1]["evidence"].extend(args.evidence or [])
                     for key in ("verify", "decision"):
                         value = getattr(args, key)
                         if value is not None:
                             history[-1][key] = brief(value)
-                    if args.verdict == "fix":
-                        last = max((i for i,e in enumerate(history) if e["result"] == "release"), default=-1)
-                        rounds = sum(e["result"] == "fix" for e in history[last+1:])
-                        current["stage"] = "blocked" if rounds >= state["limit"] else "check"
-                    else:
-                        require(args.evidence, "Acceptance requires --evidence EXPECTED OBSERVED SOURCE.")
-                        current["stage"] = "approve"
+                    current["stage"] = "approve"
+                if history[-1]["result"] == "fix":
+                    last = max((i for i,e in enumerate(history) if e["result"] == "release"), default=-1)
+                    rounds = sum(e["result"] == "fix" for e in history[last+1:])
+                    current["stage"] = "blocked" if rounds >= state["limit"] else "check"
                 if current["stage"] == "approve":
                     require("evidence" in history[-1], "Legacy review lacks evidence. Recheck and review again.")
                     human = cmd == "approve"
@@ -471,6 +538,11 @@ def main():
     for parser in (task, check):
         parser.add_argument("--difficulty", choices=LEVELS, type=str.capitalize)
         parser.add_argument("--reason")
+    test = sub.add_parser("test", help="Record runtime proof or a Tester finding")
+    test.add_argument("ticket")
+    result = test.add_mutually_exclusive_group(required=True)
+    result.add_argument("--evidence", nargs=3, action="append", metavar=("EXPECTED", "OBSERVED", "FILE"))
+    result.add_argument("--fail", help="Observed failure and proof location")
     review = sub.add_parser("review", help="Record the selected reviewer's verdict")
     review.add_argument("ticket")
     review.add_argument("verdict", choices=("accept", "fix"))
